@@ -1,0 +1,12 @@
+tools:
+  # Example entry — replace with real tools as they are added.
+  # - name: verify_workspace.py
+  #   location: scripts/testing/
+  #   purpose: Run common workspace checks
+  #   inputs:
+  #     - workspace path
+  #   outputs:
+  #     - check results
+  #   verification:
+  #     - run on clean workspace
+  #   status: proposed

@@ -1,0 +1,57 @@
+{
+  "_comment": "Copy this file to settings.json. This is the shared, machine-independent config for the operating-system template. Machine-specific permission allowlists live in settings.local.json (see settings.local.example.json). Replace the model id with the strong-reasoning model you have access to.",
+  "permissions": {
+    "defaultMode": "plan"
+  },
+  "model": "claude-opus-4-7",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"STARTUP RULES (this workspace): (1) run /remote-control to connect remote control; (2) plan before executing — call the orchestrator and use plan-mode for any non-trivial (L2+) task; (3) use the right workflow (task queue + token gating, goal-loop, multi-session coordination, Codex/Gemini delegation, verification gates). First run on a new machine? Execute INIT.md once. See docs/GETTING-STARTED.md.\"}}'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FLAG=\"$HOME/.claude/session-feedback-reminded-$(date +%Y%m%d)\"; if [ ! -f \"$FLAG\" ]; then touch \"$FLAG\"; printf '{\"systemMessage\": \"Run /session-feedback to save this session'\\''s learnings to memory.\"}'; else printf '{}'; fi"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/scripts/block-dangerous-bash.sh\""
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/scripts/model-indicator.sh",
+    "padding": 1
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true
+  },
+  "alwaysThinkingEnabled": true,
+  "agent": "orchestrator",
+  "theme": "dark",
+  "skipAutoPermissionPrompt": true,
+  "mcpServers": {},
+  "agentPushNotifEnabled": true,
+  "inputNeededNotifEnabled": true
+}

@@ -1,0 +1,46 @@
+# --- secrets (never commit) ---
+*.pem
+*.key
+*.p12
+.env
+.env.*
+!.env.example
+# real (non-example) machine config that may carry private data
+claude/settings.local.json
+claude/settings.json
+claude/metadata/ssh-approved-hosts.md
+claude/queue/recipes.yaml
+
+# --- runtime / live state (not part of the template) ---
+claude/sessions/
+claude/projects/
+claude/session-env/
+claude/file-history/
+claude/cache/
+claude/paste-cache/
+claude/logs/
+claude/_working/
+claude/_agent-worktrees/
+claude/shell-snapshots/
+claude/downloads/
+claude/queue/coord/
+claude/queue/*.lock
+claude/queue/.recipe-*
+claude/.venv/
+claude/plans/
+claude/metadata/task-verdicts.jsonl
+claude/metadata/session-reviews.md
+claude/session-feedback-reminded-*
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# --- python ---
+__pycache__/
+*.pyc
+.venv/
+venv/

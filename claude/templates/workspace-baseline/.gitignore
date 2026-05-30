@@ -1,0 +1,38 @@
+# Workspace baseline .gitignore
+
+# Untrusted inbox content
+_inbox/**
+!_inbox/.gitkeep
+
+# Working drafts and AI transcripts
+_working/**
+!_working/.gitkeep
+
+# Raw source data
+data/raw/**
+!data/raw/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+
+# Secrets
+*.pem
+*.key
+.env.*
+!.env.example

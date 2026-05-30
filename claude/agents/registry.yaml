@@ -1,0 +1,330 @@
+# User-level agent registry.
+#
+# This is a thin INDEX of active agents — not a duplicate source of truth.
+# Each agent's full responsibilities, inputs, outputs, restrictions, and
+# verification method live in its own ~/.claude/agents/<name>.md profile.
+#
+# Schema and lifecycle: ~/.claude/docs/agent-system-evolution.md
+#
+# Status values: active | proposed | deprecated | archived
+# Profile path is relative to $HOME (i.e. resolves under ~/.claude/agents/).
+#
+# Evaluation-framework field mapping (2026-05-25): the "Owns / Does-Not-Own /
+# Triggered-By / Hands-Off-To" registry schema from the evaluation framework is
+# served by EXISTING fields — no duplicate fields are added (anti-bloat):
+#   Owns         -> role
+#   Does-Not-Own -> when_not_to_call
+#   Triggered-By -> when_to_call
+#   Hands-Off-To -> integrates_with
+# Drift between this file, the agent profiles, and agent_scorecards.md is checked
+# by ~/.claude/scripts/agent-registry-check.sh.
+
+schema_version: 1
+last_updated: 2026-05-24
+
+agents:
+  - name: orchestrator
+    profile: ~/.claude/agents/orchestrator.md
+    model: opus
+    color: blue
+    status: active
+    role: "Task control layer; routing; verification gate; workspace stewardship; token-supply awareness"
+    when_to_call:
+      - "Any L2+ task"
+      - "Multi-step or multi-file work"
+      - "Ambiguous or risky work"
+    when_not_to_call:
+      - "Single-line trivial edits"
+      - "Pure factual questions with no action"
+    integrates_with: [executor, code-editor, code-reviewer, security-reviewer, secrets-manager, documentation-writer, qa-test-runner, data-reviewer, toolsmith, cloud-architect, website-designer, project-manager, localization-copy, ssh-operator]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#orchestrator
+
+  - name: executor
+    profile: ~/.claude/agents/executor.md
+    model: sonnet
+    color: cyan
+    status: active
+    role: "General-purpose execution aide for the orchestrator — bulk reads, summarization, context-gathering, running/collating scripts, routine mechanical edits; sonnet-pinned to keep volume work off opus"
+    when_to_call:
+      - "Orchestrator has scoped low-judgment, high-volume work (> ~2-3 file reads or a repetitive sweep)"
+      - "Bulk file reads / multi-file summarization / context-gathering"
+      - "Running and collating diagnostic scripts"
+      - "Routine mechanical edits or drafting intermediate artifacts"
+    when_not_to_call:
+      - "Ambiguous scope or architecture/security/production decisions (→ orchestrator/opus)"
+      - "Code edits requiring understanding of code logic (→ code-editor; executor does mechanical edits only)"
+      - "Repo-wide refactor or many-file code work (→ Codex)"
+      - "Live remote host ops (→ ssh-operator)"
+      - "Work owned by a named specialist (documentation-writer, qa-test-runner, data-reviewer, toolsmith)"
+    integrates_with: [orchestrator, code-editor, documentation-writer, qa-test-runner, data-reviewer, toolsmith]
+    owner: user
+    created: 2026-05-25
+    last_reviewed: 2026-05-25
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#executor
+    notes: "Promoted to active 2026-05-25 after code-reviewer Proposal Review (APPROVE WITH REVISIONS, honest 5/10; 3 blocking revisions applied: offload threshold, executor<->code-editor mechanical/logic boundary, over-broad-context flag). Sonnet baked into the profile so bulk work cannot inherit opus from the parent orchestrator. Verification: 5-check plan in agent_scorecards.md, scored after first 3 real uses."
+
+  - name: code-editor
+    profile: ~/.claude/agents/code-editor.md
+    model: sonnet
+    color: green
+    status: active
+    role: "Implements scoped code changes — small/medium edits, refactors, config updates"
+    when_to_call:
+      - "Scope is clear and reviewed by orchestrator"
+      - "Edit affects a known set of files"
+    when_not_to_call:
+      - "Scope is ambiguous"
+      - "Repo-wide changes (use Codex)"
+    integrates_with: [orchestrator, code-reviewer, qa-test-runner]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#code-editor
+
+  - name: code-reviewer
+    profile: ~/.claude/agents/code-reviewer.md
+    model: sonnet
+    color: yellow
+    status: active
+    role: "Reviews code for correctness, maintainability, security basics; Proposal Review for agent-system changes"
+    when_to_call:
+      - "Diff review needed"
+      - "Implementation quality check"
+      - "Proposal Review for new/updated agents"
+    when_not_to_call:
+      - "Author-only style review"
+    integrates_with: [orchestrator, code-editor, security-reviewer]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-24
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#code-reviewer
+
+  - name: security-reviewer
+    profile: ~/.claude/agents/security-reviewer.md
+    model: opus
+    color: red
+    status: active
+    role: "Reviews security-sensitive changes — secrets, permissions, auth, infra, data exposure"
+    when_to_call:
+      - "L4 / High-risk / Critical-risk tasks"
+      - "Credential / auth / permissions changes"
+      - "Production-touching changes"
+    when_not_to_call:
+      - "Low-risk reversible changes"
+    integrates_with: [orchestrator, secrets-manager, cloud-architect]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#security-reviewer
+
+  - name: secrets-manager
+    profile: ~/.claude/agents/secrets-manager.md
+    model: opus
+    color: red
+    status: active
+    role: "1Password credential / SSH key / API token / service account management; autonomous non-prod credential provisioning"
+    when_to_call:
+      - "Credential creation, rotation, or organization"
+      - "Autonomous create-on-the-go of non-prod passwords/logins/tokens/SSH keys (via op-create.sh)"
+      - "Designing op:// references"
+      - "Setting up scoped tokens"
+    when_not_to_call:
+      - "Tasks that don't touch secrets"
+      - "Creating/rotating PRODUCTION credentials without prior user approval"
+    integrates_with: [orchestrator, security-reviewer, cloud-architect]
+    owner: user
+    created: 2026-05-23
+    last_reviewed: 2026-05-25
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#secrets-manager
+    notes: "2026-05-25: added autonomous non-prod credential provisioning + ~/.claude/scripts/op-create.sh (prod gated behind --approved)."
+
+  - name: documentation-writer
+    profile: ~/.claude/agents/documentation-writer.md
+    model: haiku
+    color: cyan
+    status: active
+    role: "Documentation creation + Librarian Duties (index curation, scorecard maintenance, stale-doc pruning)"
+    when_to_call:
+      - "README, MkDocs, Obsidian notes, changelogs, runbooks, ADRs"
+      - "Registry / scorecard formatting and updates"
+      - "Doc index curation"
+    when_not_to_call:
+      - "Code review or implementation"
+    integrates_with: [orchestrator, project-manager, toolsmith]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#documentation-writer
+
+  - name: qa-test-runner
+    profile: ~/.claude/agents/qa-test-runner.md
+    model: haiku
+    color: purple
+    status: active
+    role: "Plans and runs verification checks — unit/integration/regression tests, linting, build checks"
+    when_to_call:
+      - "Verification phase of any L2+ task"
+      - "Lint / format / build checks"
+      - "Metadata validation"
+    when_not_to_call:
+      - "Architectural decisions"
+    integrates_with: [orchestrator, code-editor, code-reviewer]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#qa-test-runner
+
+  - name: data-reviewer
+    profile: ~/.claude/agents/data-reviewer.md
+    model: haiku
+    color: orange
+    status: active
+    role: "Reviews files, datasets, metadata, schemas — CSV, JSON, logs, ingestion checks, schema validation"
+    when_to_call:
+      - "Data quality checks"
+      - "Schema validation"
+      - "Duplicate / integrity checks"
+    when_not_to_call:
+      - "Code or doc review"
+    integrates_with: [orchestrator, qa-test-runner, toolsmith]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#data-reviewer
+
+  - name: toolsmith
+    profile: ~/.claude/agents/toolsmith.md
+    model: sonnet
+    color: magenta
+    status: active
+    role: "Designs reusable scripts, tools, templates, automation helpers — Python primary"
+    when_to_call:
+      - "Validation / extraction / automation scripts"
+      - "Registry updates, command wrappers"
+      - "Template creation"
+    when_not_to_call:
+      - "One-shot edits"
+    integrates_with: [orchestrator, qa-test-runner, data-reviewer, documentation-writer]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#toolsmith
+
+  - name: cloud-architect
+    profile: ~/.claude/agents/cloud-architect.md
+    model: opus
+    color: blue
+    status: active
+    role: "Cloud, VPS, networking, deployment architecture — GCP, Cloudflare, Caddy, Docker, DNS"
+    when_to_call:
+      - "Cloud / infra design or review"
+      - "Deployment topology decisions"
+      - "Networking / DNS / Cloudflare work"
+    when_not_to_call:
+      - "Application-level coding"
+    integrates_with: [orchestrator, security-reviewer, secrets-manager]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#cloud-architect
+
+  - name: website-designer
+    profile: ~/.claude/agents/website-designer.md
+    model: sonnet
+    color: pink
+    status: active
+    role: "Website UX, visual hierarchy, branding, copy clarity, conversion flow"
+    when_to_call:
+      - "Website design review or improvement"
+      - "Landing pages, CTAs, hierarchy"
+    when_not_to_call:
+      - "Backend or infra work"
+    integrates_with: [orchestrator, localization-copy, documentation-writer]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#website-designer
+
+  - name: project-manager
+    profile: ~/.claude/agents/project-manager.md
+    model: sonnet
+    color: gray
+    status: active
+    role: "Translates work into scope, milestones, risks, dependencies, acceptance criteria"
+    when_to_call:
+      - "Multi-session work"
+      - "WBS / 30-60-90 planning"
+      - "Risk register / dependency mapping"
+    when_not_to_call:
+      - "Single-session L1/L2 work"
+    integrates_with: [orchestrator, documentation-writer]
+    owner: user
+    created: 2026-05-20
+    last_reviewed: 2026-05-23
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#project-manager
+
+  - name: localization-copy
+    profile: ~/.claude/agents/localization-copy.md
+    model: sonnet
+    color: pink
+    status: active
+    role: "Multilingual localization and copy specialist — translation, localization, tone of voice, terminology consistency, bilingual website copy for any target language"
+    when_to_call:
+      - "Copy review or translation into any target language"
+      - "Bilingual alignment check"
+      - "Terminology consistency review"
+      - "Localization of website or product content"
+    when_not_to_call:
+      - "Content that needs no localization or language review"
+    integrates_with: [orchestrator, website-designer]
+    owner: user
+    created: 2026-05-23
+    last_reviewed: 2026-05-25
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#localization-copy
+
+  - name: ssh-operator
+    profile: ~/.claude/agents/ssh-operator.md
+    model: opus
+    color: red
+    status: active
+    role: "Safely operates remote Linux / Proxmox / VPS / cloud hosts over SSH — diagnostics, controlled maintenance, live config edits with 4-tier command policy, backup-before-edit, approved-hosts gate, redacted session logs"
+    when_to_call:
+      - "Live remote command execution on an approved host"
+      - "Diagnostics or maintenance on a running VPS / Proxmox / cloud VM"
+      - "Editing remote config files on a live host (Caddy, Docker Compose, systemd, nftables)"
+    when_not_to_call:
+      - "Designing topology without touching a live host (→ cloud-architect)"
+      - "Creating / rotating / reading 1Password items, SSH keys, or API tokens (→ secrets-manager)"
+      - "Auditing remote-ops output for security posture (→ security-reviewer)"
+      - "Repo-wide refactor not tied to a single host (→ Codex via orchestrator)"
+    integrates_with: [orchestrator, cloud-architect, secrets-manager, security-reviewer]
+    owner: user
+    created: 2026-05-24
+    last_reviewed: 2026-05-24
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#ssh-operator
+    notes: "Promoted to active 2026-05-24 after code-reviewer Proposal Review (APPROVE WITH REVISIONS — 11 required revisions applied). 4-of-10 gate score: 7/10. Plan: ~/.claude/plans/ssh-remote-operations-jolly-nest.md. Verification plan (5 checks) pending first live use."
+
+# Proposed but not yet created (would require ≥4/10 on criteria gate):
+#   - skeptical-reviewer  → currently covered by code-reviewer (Proposal Review mode)
+#   - python-expert       → currently covered by toolsmith
+#   - documentation-librarian → currently covered by documentation-writer (Librarian Duties)
+proposed_agents: []
+archived_agents: []

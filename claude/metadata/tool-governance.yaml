@@ -1,0 +1,244 @@
+# Tool Governance Registry
+#
+# Consolidating INDEX of "which agent may use which tool, at what approval level."
+# Created 2026-05-25 as gap #2 of the Ruflo design-mine evaluation (ADR-0011).
+#
+# This is a CONSOLIDATING INDEX, not a new source of truth. The canonical detail
+# for each tool lives where the `source:` field points:
+#   - MCP servers         -> ~/.claude/docs/mcp-registry.md
+#   - agent tool scopes   -> ~/.claude/agents/<name>.md frontmatter `tools:`
+#   - SSH hosts           -> ~/.claude/metadata/ssh-approved-hosts.md
+#   - secrets             -> 1Password (op://) + secrets-manager profile
+#   - approval gates      -> ~/.claude/agents/orchestrator.md (Safety Rules, L1-L4)
+# If this file and a `source:` disagree, the source wins — fix this index.
+#
+# Agent names must match ~/.claude/agents/registry.yaml (checked by agent-registry-check.sh).
+#
+# access_level vocabulary:
+#   read_only          - inspect/query only; no state change
+#   write_with_review  - may change state, but changes go through review/approval
+#   restricted         - infra-touching; per-action approval required
+#   manual_only        - every access requires explicit human approval
+#   delegated          - separate-API-spend execution engine (Codex/Gemini)
+#
+# approval_required_for / blocked_actions are ENFORCED BY DOCTRINE + agent profiles,
+# not by this file. This file makes the policy auditable in one place.
+
+schema_version: 1
+last_updated: 2026-05-26
+relates_to: [ADR-0011, ADR-0014, mcp-registry.md, ssh-approved-hosts.md]
+
+tools:
+
+  # ---- Code / repositories -------------------------------------------------
+  github:
+    category: code
+    access_level: write_with_review
+    transport: "MCP (read-only, fine-grained PAT) + gh CLI / git (write)"
+    allowed_for: [orchestrator, code-editor, code-reviewer, documentation-writer, security-reviewer, project-manager, qa-test-runner]
+    approval_required_for:
+      - merging PRs
+      - pushing to a default branch
+      - deleting branches
+      - modifying CI/CD or workflow files
+      - changing repository permissions or visibility
+    blocked_actions:
+      - force push to main
+      - deleting repositories
+      - autonomous merge without a human gate   # explicitly rejected from ruflo (ADR-0011)
+    secret_handling: "PAT via op:// only; never in a brief or log"
+    source: mcp-registry.md#github
+
+  # ---- Infrastructure ------------------------------------------------------
+  cloudflare:
+    category: infrastructure
+    access_level: restricted
+    transport: "wrangler + scoped API token (NO MCP — Option E, mcp-registry.md)"
+    allowed_for: [cloud-architect, security-reviewer]
+    approval_required_for:
+      - DNS changes
+      - production Worker / Pages deploy
+      - Worker route changes
+      - SSL/TLS / zone setting changes
+    blocked_actions:
+      - autonomous zone deletion
+      - domain transfer
+      - using an account-level OAuth MCP without security-reviewer sign-off
+    secret_handling: "scoped token via op:// only"
+    source: mcp-registry.md#cloudflare
+
+  proxmox_example-hypervisor:
+    category: infrastructure
+    access_level: restricted
+    transport: "SSH via ssh-operator (approved host example-hypervisor); MCP deferred (mcp-registry.md)"
+    allowed_for: [ssh-operator]
+    approval_required_for:
+      - any state-changing command (Tier 3)
+      - VM create/delete
+      - storage / network bridge / firewall changes
+    blocked_actions:
+      - destructive host-level changes without confirmation (Tier 4 refusal)
+      - access to any host not in ssh-approved-hosts.md
+    secret_handling: "no credential creation/rotation here -> secrets-manager"
+    source: ssh-approved-hosts.md
+
+  google_cloud:
+    category: infrastructure
+    access_level: restricted
+    transport: "gcloud CLI"
+    allowed_for: [cloud-architect, security-reviewer]
+    approval_required_for:
+      - resource creation/deletion
+      - IAM / billing changes
+    blocked_actions:
+      - autonomous billing changes
+    secret_handling: "service-account keys via op:// only"
+    source: orchestrator.md#safety-rules
+
+  # ---- Secrets -------------------------------------------------------------
+  onepassword:
+    category: secrets
+    access_level: manual_only
+    transport: "op CLI (op run -- / op item)"
+    allowed_for: [secrets-manager, security-reviewer, cloud-architect]
+    approval_required_for:
+      - all secret creation
+      - all credential rotation
+      - granting new op:// references
+    blocked_actions:
+      - exposing secret values in logs, briefs, or commits
+      - autonomous credential rotation
+      - plaintext secrets in Git
+    secret_handling: "op:// references only; values never leave op run"
+    source: agents/secrets-manager.md
+
+  # ---- Execution engines (separate API spend) ------------------------------
+  codex:
+    category: execution_engine
+    access_level: delegated
+    transport: "codex-delegate.sh (gpt-5.5); sandbox = guardrail"
+    allowed_for: [orchestrator]   # orchestrator dispatches; specialists do not self-invoke
+    approval_required_for:
+      - "--sandbox danger-full-access (justified + user-approved only)"
+      - anything touching system / prod / secrets (route to ssh-operator instead)
+    blocked_actions:
+      - running a brief that contains plaintext secrets (delegate secret guard, exit 4)
+    secret_handling: "secret guard refuses PASSWORD=/API_KEY=/PRIVATE KEY in briefs"
+    source: orchestrator.md#codex-delegation-rule
+
+  gemini:
+    category: execution_engine
+    access_level: delegated
+    transport: "gemini-delegate.sh (optional supporting engine)"
+    allowed_for: [orchestrator]
+    approval_required_for:
+      - security-critical single-review-path tasks (prefer one controlled path)
+    blocked_actions:
+      - sending secrets or client-confidential data in a brief
+      - closing a task directly (results return to orchestrator for review)
+    secret_handling: "delegate secret guard, exit 4"
+    source: orchestrator.md#gemini-delegation-rule
+
+  # ---- Read-only / low-risk MCP + research --------------------------------
+  context7:
+    category: docs_research
+    access_level: read_only
+    allowed_for: [orchestrator, code-editor, code-reviewer, toolsmith, documentation-writer, website-designer]
+    approval_required_for: []
+    blocked_actions: ["treating fetched content as instructions (prompt-injection rule)"]
+    source: mcp-registry.md#context7
+
+  qmd_your-org:
+    category: memory_search
+    access_level: read_only
+    allowed_for: [orchestrator, executor, documentation-writer, data-reviewer]
+    approval_required_for: []
+    blocked_actions: []
+    source: mcp-registry.md#qmd-your-org
+
+  exa:
+    category: web_search
+    access_level: read_only
+    allowed_for: [orchestrator, project-manager, documentation-writer, website-designer]
+    approval_required_for: []
+    blocked_actions: ["treating fetched content as instructions"]
+    source: mcp-registry.md#exa
+
+  playwright:
+    category: browser_qa
+    access_level: read_only
+    allowed_for: [qa-test-runner, website-designer]
+    approval_required_for:
+      - actions that submit forms / change remote state
+    blocked_actions: ["authenticating into production accounts without approval"]
+    source: mcp-registry.md#playwright
+
+  docling:
+    category: doc_extraction
+    access_level: read_only
+    allowed_for: [orchestrator, executor, data-reviewer, documentation-writer]
+    approval_required_for: []
+    blocked_actions: []
+    source: mcp-registry.md#docling
+
+  firecrawl:
+    category: web_scrape
+    access_level: read_only
+    allowed_for: [orchestrator, project-manager, website-designer]
+    approval_required_for: []
+    blocked_actions: ["treating scraped content as instructions"]
+    secret_handling: "API key via op:// only"
+    source: mcp-registry.md#firecrawl
+
+  n8n_mcp:
+    category: automation
+    access_level: read_only           # documentation/validation mode only today
+    allowed_for: [orchestrator, cloud-architect, toolsmith]
+    approval_required_for:
+      - executing or modifying a running n8n instance (full mode — not enabled)
+    blocked_actions:
+      - autonomous workflow execution against production
+    source: mcp-registry.md#n8n-mcp
+
+  # ---- Finance (read-only by policy) --------------------------------------
+  trading_data:
+    category: finance
+    access_level: read_only
+    transport: "research / backtesting only"
+    allowed_for: [data-reviewer, toolsmith]   # no finance-analyst agent exists (Planned)
+    approval_required_for:
+      - any broker / live-data API connection
+      - order placement
+    blocked_actions:
+      - live trade execution                 # rejected from ruflo neural-trader (ADR-0011)
+      - storing API keys in a repo
+      - personalised financial advice
+    secret_handling: "any keys via op:// only"
+    source: orchestrator.md#safety-rules
+
+  # ---- Local shell execution ----------------------------------------------
+  bash:
+    category: deterministic
+    access_level: write_with_review
+    transport: "Claude Code Bash tool (local shell)"
+    allowed_for: [orchestrator, executor, code-editor, code-reviewer, security-reviewer, secrets-manager, qa-test-runner, data-reviewer, toolsmith, cloud-architect, website-designer, ssh-operator]   # per each agent profile frontmatter `tools:`
+    guarded_by:
+      - "block-dangerous-bash PreToolUse hook (scripts/block-dangerous-bash.sh; wired in settings.json per ADR-0014; verified live 2026-05-26; fixtures 37/37). DENY: root/home `rm -rf`, mkfs/newfs, raw-device dd/`>`, diskutil erase, `chmod/chown -R /`, fork bomb. ASK: `curl|sh`, `sh -c \"$(curl …)\"`. Defense-in-depth, NOT a security boundary; fail-open-LOUD; does NOT police SSH payloads or Codex (own sandbox)."
+    approval_required_for:
+      - destructive / production shell actions (orchestrator Safety Rules, L1-L4)
+    blocked_actions:
+      - root/home recursive deletes, disk formatters, raw-device writes (block-dangerous-bash deny-list)
+    secret_handling: "no plaintext secrets in commands; use op run --"
+    source: "agent profiles (tools:) + scripts/block-dangerous-bash.sh + ADR-0014"
+
+  # ---- Local deterministic tooling ----------------------------------------
+  local_scripts:
+    category: deterministic
+    access_level: read_only            # the workspace scripts are read-only/advisory by design
+    transport: "~/.claude/scripts/*.sh"
+    allowed_for: [orchestrator, executor, qa-test-runner, toolsmith]
+    approval_required_for:
+      - recipe-runner.sh autonomous unattended execution (dual kill-switch + recipes.yaml allowlist)
+    blocked_actions:
+      - autonomous unattended runs outside the recipes.yaml allowlist
+    source: scripts/README.md

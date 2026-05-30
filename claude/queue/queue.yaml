@@ -1,0 +1,10 @@
+# queue.yaml — persistent work-package (WP) store for the task queue.
+# Managed by ~/.claude/scripts/queue.sh (add / list / next / ready / update / done / stats).
+# Do NOT hand-edit while queue.sh runs. Never delete items — change status only.
+# Statuses: pending → ready → active → done, plus blocked / waiting-tokens / waiting-user /
+# failed / deferred. See docs/WORKFLOWS.md and docs/task-queue-workflow.md.
+#
+# This template ships EMPTY. Add your first work package with:
+#   ~/.claude/scripts/queue.sh add --title "..." --owner orchestrator --tier sonnet \
+#     --engine claude --priority P2 --risk low
+queue: []

@@ -1,0 +1,35 @@
+# recipes.example.yaml — copy to recipes.yaml to use the autonomous recipe-runner.
+# =============================================================================
+# THIS FILE IS A SECURITY BOUNDARY. The runner may ONLY execute recipes listed
+# here with enabled: true. Adding/enabling a recipe GRANTS unattended execution
+# — treat every change as a security decision (review command, sandbox, budget).
+#
+# The runner defaults to DRY-RUN. LIVE requires BOTH:
+#   export RECIPE_RUNNER_LIVE=1   AND   touch ~/.claude/queue/.recipe-runner-enabled
+# Kill switch: rm ~/.claude/queue/.recipe-runner-enabled   (instant dry-run).
+#
+# SCHEMA (per recipe)
+#   name           unique id (string)
+#   description    what it does + why it is safe to run unattended
+#   engine         script | codex
+#   command        exact shell command (script engine) OR codex prompt (codex engine)
+#   sandbox        none (script) | read-only | workspace-write:<abs-dir> (codex)
+#   interval_sec   minimum seconds between runs
+#   timeout_sec    hard timeout
+#   max_budget_usd token spend ceiling (0 = pure script; >0 REQUIRES a GREEN gate)
+#   verify_cmd     command whose exit 0 confirms success ("" = use the run's own exit)
+#   enabled        true | false
+# =============================================================================
+
+recipes:
+  # Example: zero-token, read-only daily health snapshot. Safe to run unattended.
+  - name: daily-health-report
+    description: Read-only daily health snapshot (doctor + workspace-check) to logs/health/.
+    engine: script
+    command: "$HOME/.claude/scripts/health-report.sh"
+    sandbox: none
+    interval_sec: 86400
+    timeout_sec: 300
+    max_budget_usd: 0
+    verify_cmd: ""
+    enabled: false

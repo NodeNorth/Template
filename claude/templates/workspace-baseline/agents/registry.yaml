@@ -1,0 +1,18 @@
+# Project-level agent registry skeleton.
+#
+# This project INHERITS all agents from ~/.claude/agents/registry.yaml.
+# Only add entries below if the project overrides a user-level agent
+# (matching name) or defines a project-only agent.
+#
+# Schema and lifecycle: ~/.claude/docs/agent-system-evolution.md
+# Status values: active | proposed | deprecated | archived
+
+schema_version: 1
+inherits: ~/.claude/agents/registry.yaml
+
+# Project-specific agent overrides or new project-only agents.
+# Leave empty unless this project genuinely needs a different agent.
+agents: []
+
+proposed_agents: []
+archived_agents: []

@@ -1,0 +1,8 @@
+review_queue:
+  # Items pending review. The orchestrator adds entries here when classification
+  # is uncertain or human approval is needed.
+  # - id: <uuid>
+  #   source_path: _inbox/...
+  #   reason: ...
+  #   recommended_action: review | reject | merge | archive
+  #   added_at: 2026-05-23T17:00:00Z
