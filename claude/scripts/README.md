@@ -47,7 +47,7 @@ User-level reusable scripts the orchestrator may invoke during delegation, scaff
 
 - Scripts are idempotent and safe-by-default. `--dry-run` is supported where applicable.
 - Transcripts from Codex / Gemini delegations land in `<cwd>/_working/<tool>-runs/<timestamp>-<slug>.log` so the orchestrator can review them, run verification commands, and decide accept / follow-up / escalate.
-- Briefs must **not** contain secrets. The delegate wrappers refuse if the brief contains `PASSWORD=`, `API_KEY=`, or `BEGIN PRIVATE KEY`. Use `op run --` for credential injection on the Codex/Gemini side.
+- Briefs must **not** contain secrets. The delegate wrappers refuse if the brief contains `PASSWORD=`, `API_KEY=`, or `BEGIN PRIVATE KEY`. Use your secrets manager's runtime injection — **Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password `op run -- <cmd>`** — never hardcode or commit secret values.
 - `bootstrap-workspace.sh` refuses to run on `/`, `/home`, `/Users`, or `$HOME`. It refuses to scaffold into a directory with > 50 existing files unless `--force` is passed.
 
 ## Codex notes (current state on this machine)

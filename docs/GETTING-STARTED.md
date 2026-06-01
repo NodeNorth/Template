@@ -6,10 +6,11 @@ Install the operating system, customize it, and run your first task. See
 ## 1. Prerequisites
 
 - **Required:** [Claude Code](https://claude.com/claude-code) and `git`.
-- **Recommended:** [`gh`](https://cli.github.com/) (GitHub),
-  [1Password CLI](https://developer.1password.com/docs/cli/) (`op`, for secrets), the Codex CLI
-  (high-context delegation), the Gemini CLI (optional second opinion), and Python 3 with
-  `pyyaml` (queue tooling). The init prompt reports what's present and what each unlocks.
+- **Recommended:** [`gh`](https://cli.github.com/) (GitHub), the Infisical CLI (recommended
+  default for secrets), [1Password CLI](https://developer.1password.com/docs/cli/) (`op`,
+  supported alternative), the Codex CLI (high-context delegation), the Gemini CLI (optional
+  second opinion), and Python 3 with `pyyaml` (queue tooling). The init prompt reports what's
+  present and what each unlocks.
 
 ## 2. Install
 
@@ -59,7 +60,7 @@ the full table. The essentials:
 |---|---|
 | `your-org` | your GitHub org / brand |
 | `your-domain.example` | your domain |
-| `your-vault` | your 1Password vault name |
+| `your-vault` | your 1Password vault name, only if using the supported alternative |
 
 You can use environment variables (e.g. `ORG_OWNER`, `VAULT_DIR`) or edit files directly.
 
@@ -110,5 +111,6 @@ See [WORKSPACE-STRUCTURE.md](WORKSPACE-STRUCTURE.md) for what that scaffolds.
 | Startup-rules reminder not showing | Confirm `settings.json` exists (copy from `settings.example.json`) and the `SessionStart` hook is intact. |
 | "command not found" on a script | `chmod +x ~/.claude/scripts/*.sh` (the installer does this; re-run if needed). |
 | Queue commands error on YAML | Install `pyyaml` (`pip install pyyaml`) or use the workspace's `.venv`. |
-| `op` / secret refs fail | Install and sign in to the 1Password CLI; secrets are referenced via `op://`. |
+| Infisical injection fails | Run `infisical login`, confirm `.infisical.json`, and retry with the intended `--env=<env>`. |
+| `op` / secret refs fail | For the supported alternative, install and sign in to the 1Password CLI; secrets are referenced via `op://`. |
 | Want to undo the install | Restore from `~/.claude.backup-<timestamp>` created by the installer. |

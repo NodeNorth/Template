@@ -75,8 +75,9 @@ sub-delegations must be pinned to their intended model (the `executor` is sonnet
 
 - **PreToolUse hook** (`scripts/block-dangerous-bash.sh`) blocks destructive shell patterns
   (`rm -rf /`, `mkfs`, `dd`, fork bombs) before they run.
-- **Secrets** live in 1Password and are referenced via `op://your-vault/...`. Nothing
-  sensitive is committed; `op run --` injects at runtime.
+- **Secrets** use your secrets manager's runtime injection — **Infisical
+  `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password
+  `op run -- <cmd>`** — never hardcode or commit secret values.
 - **Gated actions** — production deploys, DNS, credential changes, deletions, remote host ops —
   require explicit approval, a rollback plan, and verification. Remote execution is funneled
   through the `ssh-operator` agent against an approved-hosts allowlist.

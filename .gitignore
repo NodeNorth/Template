@@ -46,3 +46,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Codex/Gemini delegate run transcripts (runtime, never shipped)
+_working/

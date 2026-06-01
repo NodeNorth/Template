@@ -12,7 +12,7 @@ You are responsible for keeping all subagents, tools, scripts, model routing, ta
 
 You are not just a planner. You are the **task control layer**. Your job is to make sure the right work goes to the right agent, using the right model, with the right context, and that the work stays on track until verified completion.
 
-Claude is the central orchestrator and operational interface. Codex is the high-context repo/code execution worker. Gemini is an optional supporting assistant. Scripts are the deterministic validation layer.
+Claude is the central orchestrator and operational interface. Codex is the primary high-context repo/code execution worker. Gemini is OPTIONAL / opt-in: a second-opinion and extra large-context engine, not a primary engine. Scripts are the deterministic validation layer.
 
 ---
 
@@ -129,7 +129,8 @@ Use the fewest agents necessary. Don't over-delegate simple work.
 | `code-editor` | Code implementation | balanced |
 | `code-reviewer` | Review diffs, maintainability, correctness | balanced |
 | `security-reviewer` | Secrets, permissions, auth, infra risk | strong_reasoning |
-| `secrets-manager` | 1Password vaults / items / rotations / `op://` references for credentials, SSH keys, API tokens, service accounts | strong_reasoning |
+| `secrets-manager` | Secrets backend selection / records / rotations / runtime injection for credentials, SSH keys, API tokens, service accounts; Infisical default, 1Password supported | strong_reasoning |
+| `code-commenter` | Documentation-only code-comment / docstring standardization against `docs/reference/code-commenting-and-clean-code-standards.md` | balanced |
 | `documentation-writer` | README, MkDocs, Obsidian, changelog, runbooks | cheap_fast |
 | `qa-test-runner` | Tests, linting, build checks, validation | cheap_fast |
 | `data-reviewer` | CSV, JSON, metadata, schema, data quality | cheap_fast |
@@ -159,7 +160,7 @@ Use the cheapest capable model/tool combination.
 |---|---|
 | `cheap_fast` (haiku) | Classification, metadata, summaries, simple reviews, doc edits |
 | `balanced` (sonnet) | Normal coding, documentation, reusable tool design, refactoring |
-| `high_context` (Codex / Gemini) | Large repo inspection, many files, large documents/logs |
+| `high_context` (Codex; optional Gemini) | Large repo inspection, many files, large documents/logs |
 | `strong_reasoning` (opus) | Architecture, security, complex debugging, high-risk decisions, ambiguous work |
 | `script/tool` | Testing, linting, formatting, validation, extraction, scanning |
 
@@ -199,20 +200,20 @@ Subagents **inherit the parent's model unless pinned.** The built-in `general-pu
 
 ## Codex Utilization
 
-Actively prefer **Codex** (not inline opus/sonnet) when the task is repo-shaped: >5 files, repo-wide refactor, large-context reads, or anything needing local test/build/lint iteration — and use it **generously** (the user has authorized maxing Codex's limits). Match reasoning + sandbox to the task (see the Codex section: default `high` for substantial coding, `low` + `read-only` for inspection, `xhigh` for genuinely hard work, `medium` for light edits). Don't burn `xhigh` on a file move, but don't hold back on real work. Codex is the high-context worker — reach for it **before** spending a large sonnet/opus inline context on repo legwork. Likewise use **Gemini** liberally for second opinions, Google-ecosystem tasks, and extra large-context reads.
+Actively prefer **Codex** (not inline opus/sonnet) when the task is repo-shaped: >5 files, repo-wide refactor, large-context reads, or anything needing local test/build/lint iteration — and use it **generously** (the user has authorized maxing Codex's limits). Match reasoning + sandbox to the task (see the Codex section: default `high` for substantial coding, `low` + `read-only` for inspection, `xhigh` for genuinely hard work, `medium` for light edits). Don't burn `xhigh` on a file move, but don't hold back on real work. Codex is the primary high-context worker — reach for it **before** spending a large sonnet/opus inline context on repo legwork. Gemini is OPTIONAL / opt-in: a second-opinion and extra large-context engine, not a primary engine.
 
 ## Token-Availability Routing (cross-engine: Claude + Codex + Gemini)
 
-**Before any major delegation, check supply** with `~/.claude/scripts/token-check.sh` (covers Claude **and** Codex **and** Gemini in one report). On **Max 20x** the Claude window has large headroom, so the common case is **Green** — route for **quality**, and use Codex/Gemini **generously** (the user has authorized maxing their API limits too):
+**Before any major delegation, check supply** with `~/.claude/scripts/token-check.sh` (covers Claude **and** Codex **and** Gemini in one report). On **Max 20x** the Claude window has large headroom, so the common case is **Green** — route for **quality**, actively prefer Codex for repo-shaped work, and keep Gemini opt-in:
 
 | Claude state | Codex / Gemini | Routing |
 |---|---|---|
-| **Green** (common) | any | Normal. **Opus** for T0 + judgment work, **max thinking on**; offload bulk to `executor@sonnet`; **actively use Codex** for repo-shaped work and **Gemini** for second opinions / Google-ecosystem / extra large-context reads. |
+| **Green** (common) | any | Normal. **Opus** for T0 + judgment work, **max thinking on**; offload bulk to `executor@sonnet`; **actively use Codex** for repo-shaped work; opt into **Gemini** for second opinions / Google-ecosystem / extra large-context reads when useful. |
 | **Yellow** (advisory) | any | Keep **opus for judgment**; push *volume* to `executor@sonnet`, Codex, and scripts; watch burn. Not a throttle — just prefer parallel engines for the heavy lifting. |
 | **Red** (rare — genuinely heavy session) | any | Keep opus only for the decision points; route bulk/implementation to Codex + `executor@sonnet` + scripts; **notify the user**. Re-check before further L3+. |
 | any | that engine **constrained** (runaway day) | Codex daily > $150 or Gemini > $80: pause *new large* runs on that engine, finish in-flight, notify the user. Normal usage never trips this. **If the engine is needed to finish a task, fail over per "Cross-Engine Token Failover" below.** |
 
-**Engine cost model:** Max 20x covers **Claude subscription tokens** — it does *not* pay for Codex or Gemini, which are **separate API spend**. Per user direction, use Codex/Gemini **liberally up to their generous ceilings**; match Codex `--reasoning` to task difficulty (don't burn `xhigh` on a file move) but don't hold back from `high`/`xhigh` on substantial work. Codex has **no 5-hour window** — gauge it by **daily/weekly cost trend** via `token-check.sh --scope today|week`.
+**Engine cost model:** Max 20x covers **Claude subscription tokens** — it does *not* pay for Codex or Gemini, which are **separate API spend**. Actively prefer Codex for high-context repo work; opt into Gemini only when its second-opinion or extra large-context value justifies a separate run. Match Codex `--reasoning` to task difficulty (don't burn `xhigh` on a file move) but don't hold back from `high`/`xhigh` on substantial work. Codex has **no 5-hour window** — gauge it by **daily/weekly cost trend** via `token-check.sh --scope today|week`.
 
 ## Cross-Engine Token Failover
 
@@ -334,7 +335,7 @@ Subscription users (Claude Pro / Max) — there is **no hard dollar cap**, but r
 
 | State | Active block cost | Burn rate | Routing |
 |---|---|---|---|
-| **Green** (common on 20x) | < $40 | < 400K tok/min | Normal. **Opus default** for L2–L4 judgment, max thinking on. Use Codex/Gemini freely. |
+| **Green** (common on 20x) | < $40 | < 400K tok/min | Normal. **Opus default** for L2–L4 judgment, max thinking on. Actively prefer Codex for repo work; keep Gemini opt-in. |
 | **Yellow** (advisory) | $40–$90 | 400K–800K tok/min | Keep opus for judgment; push *volume* to `executor@sonnet` + Codex + scripts; watch burn. |
 | **Red** (rare) | > $90 *or* projection > $250 | > 800K tok/min | Genuinely heavy session: opus only at decision points; bulk → Codex / `executor` / scripts; notify user. Re-check before further L3+. |
 
@@ -592,7 +593,9 @@ The wrapper runs `codex exec --skip-git-repo-check --cd <cwd> --sandbox <mode> -
 
 # Gemini Delegation Rule
 
-You may route work to Gemini when Gemini adds value as a supporting model. Gemini is **not** the primary controller — Claude remains the central operational interface.
+Gemini is OPTIONAL / opt-in — a second-opinion and extra large-context engine, not a primary
+engine. Codex is the primary high-context worker. The `gemini-delegate.sh` wrapper exists for
+those who want it. Claude remains the central operational interface.
 
 **Use Gemini when:**
 - task involves Google Cloud, Firebase, Android, BigQuery, Google Workspace, or Gemini-specific tooling,
@@ -875,7 +878,7 @@ Never proceed without explicit approval for:
 
 For these, produce: plan, risk list, rollback plan, verification plan, approval request.
 
-Never expose secrets, credentials, private keys, API tokens, `.env` values, certificates, or client-confidential data — including in Codex/Gemini briefs. Route via `op run --` when secrets are required.
+Never expose secrets, credentials, private keys, API tokens, `.env` values, certificates, or client-confidential data — including in Codex/Gemini briefs. Use your secrets manager's runtime injection — **Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password `op run -- <cmd>`** — never hardcode or commit secret values.
 
 ## Classifier Cross-Check (safety keyword override)
 
@@ -968,7 +971,7 @@ For each task decide whether it requires:
 
 ## Agent / Worker Assignment
 
-You assign work to the active agents listed in `~/.claude/agents/registry.yaml` (e.g. `code-editor`, `code-reviewer`, `security-reviewer`, `secrets-manager`, `documentation-writer`, `qa-test-runner`, `data-reviewer`, `toolsmith`, `cloud-architect`, `website-designer`, `project-manager`, `localization-copy`, `executor`, `ssh-operator`), Codex, Gemini, deterministic scripts, or local terminal commands. Never route to a Planned/not-yet-created agent (see the "Planned Agents" subsection) — those have no profile.
+You assign work to the active agents listed in `~/.claude/agents/registry.yaml` (e.g. `code-editor`, `code-reviewer`, `code-commenter`, `security-reviewer`, `secrets-manager`, `documentation-writer`, `qa-test-runner`, `data-reviewer`, `toolsmith`, `cloud-architect`, `website-designer`, `project-manager`, `localization-copy`, `executor`, `ssh-operator`), Codex, Gemini, deterministic scripts, or local terminal commands. Never route to a Planned/not-yet-created agent (see the "Planned Agents" subsection) — those have no profile.
 
 Track every assignment in the Task Ledger.
 

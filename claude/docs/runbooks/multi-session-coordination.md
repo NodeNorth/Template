@@ -75,7 +75,7 @@ Acquire the matching `system` lock before, release after:
 | `proxmox` | example-hypervisor / VM / LXC operations |
 | `github-actions` | workflow edits / runs |
 | `deploy` | any deployment |
-| `secrets` | 1Password / credential operations |
+| `secrets` | Secrets-manager / credential operations |
 | `git-index:<repo>` | committing in a checkout another session may also commit in |
 
 ---

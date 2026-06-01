@@ -46,7 +46,7 @@ obsidian-skills installed HERE. Secrets NEVER here.
 2. **No installer writes to Tier 1:** Tools whose installers write into `~/.claude` (e.g. `obsidian-second-brain`) are **not** adopted by running their installer. Desired commands/skills are cherry-picked, reviewed, and registered via the **agent-system-evolution** process (`~/.claude/docs/agent-system-evolution.md`). Tier 1 stays curated and git-clean.
 3. **Bundled config defers, never overrides:** A vault may carry a *project-level* `CLAUDE.md`/`AGENTS.md` scoped to the vault, but it must **defer** to user-level `~/.claude` config — it may add vault-specific context, never redefine the agent system, routing, or safety rules. On adopting any tool, strip/neutralize bundled config that contradicts Tier 1.
 4. **One source of truth per fact:** operational facts → Tier 1; identity/feedback/project-context → Tier 2; knowledge/research/decisions → Tier 3. Link by reference (path or wikilink); **never copy** a fact across tiers.
-5. **Secrets:** 1Password only. No secrets in any tier. The vault inherits the same `check_secrets` + Rule-1-style redaction discipline applied to `ssh-operator` session logs.
+5. **Secrets:** runtime-injected keys or references only; Infisical is the recommended default and 1Password is supported. No secrets in any tier. The vault inherits the same `check_secrets` + Rule-1-style redaction discipline applied to `ssh-operator` session logs.
 6. **Independent Git discipline:** each repo has its own history; pre/post-AI-change commits per the proposal's checkpoint pattern.
 7. **ADRs live in Tier 3 going forward** (vault `decisions/`), EXCEPT decisions about the agent system / `~/.claude` itself, which stay here in `~/.claude/docs/decisions/`. (This ADR is the latter type.)
 

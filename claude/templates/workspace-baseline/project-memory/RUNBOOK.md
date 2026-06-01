@@ -9,7 +9,7 @@ A backup is not valid until a restore has been tested end-to-end.
 
 ```
 Primary host:    <host>
-Secrets:         <secret-store>   # e.g. op://<vault>/<item>
+Secrets:         <secret-store>   # e.g. Infisical key or op://<vault>/<item>
 Source of truth: <source-of-truth>
 Docs portal:     <docs-portal>
 ```

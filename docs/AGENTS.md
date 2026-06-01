@@ -10,7 +10,7 @@ Cross-references: [WORKFLOWS.md](WORKFLOWS.md) | [SCRIPTS.md](SCRIPTS.md) | ARCH
 
 ## Agent Roster
 
-Sourced from `claude/agents/registry.yaml`. 15 active agents across five model tiers.
+Sourced from `claude/agents/registry.yaml`. 16 active agents across five model tiers.
 
 | Agent | Model | When to call | When NOT to call |
 |-------|-------|-------------|-----------------|
@@ -18,8 +18,9 @@ Sourced from `claude/agents/registry.yaml`. 15 active agents across five model t
 | `executor` | sonnet | Orchestrator-scoped bulk reads, summarization, context-gathering, running/collating scripts, routine mechanical edits | Ambiguous scope; architecture/security/prod decisions; code edits requiring logic understanding; live remote ops |
 | `code-editor` | sonnet | Scope is clear and reviewed; edit affects a known set of files | Ambiguous scope; repo-wide changes (use Codex instead) |
 | `code-reviewer` | sonnet | Diff review; implementation quality check; Proposal Review for new/updated agents | Author-only style review |
+| `code-commenter` | sonnet | Documentation-only code-comment/docstring standardization; documentation-vs-code review; handover readiness | Logic, behavior, formatting, correctness review, security judgment, workspace prose docs |
 | `security-reviewer` | opus | L4 / High / Critical-risk tasks; credential / auth / permissions changes; production-touching changes | Low-risk reversible changes |
-| `secrets-manager` | opus | Credential creation, rotation, organization; autonomous non-prod provisioning via `op-create.sh`; designing `op://` references | Tasks that don't touch secrets; creating/rotating production credentials without prior approval |
+| `secrets-manager` | opus | Infisical-default secret records/runtime injection; full 1Password support; autonomous non-prod provisioning | Tasks that don't touch secrets; creating/rotating production credentials without prior approval |
 | `documentation-writer` | haiku | README, MkDocs, Obsidian notes, changelogs, runbooks, ADRs; registry/scorecard formatting; doc index curation | Code review or implementation |
 | `qa-test-runner` | haiku | Verification phase of any L2+ task; lint/format/build checks; metadata validation | Architectural decisions |
 | `data-reviewer` | haiku | Data quality checks; schema validation; duplicate/integrity checks; CSV/JSON/log ingestion | Code or doc review |

@@ -6,8 +6,9 @@ Claude Code — keep it that way.
 ## Golden rules
 
 1. **No secrets, ever.** No API tokens, passwords, private keys, `.env` values, or
-   certificates — not in files, not in examples. Reference credentials only via 1Password
-   `op://your-vault/...` placeholders.
+   certificates — not in files, not in examples. Use your secrets manager's runtime injection —
+   **Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password
+   `op run -- <cmd>`** — never hardcode or commit secret values.
 2. **No personal or brand data.** No real names, emails, domains, org names, client names, IPs,
    hostnames, or fingerprints. Use the placeholders: `your-org`, `your-domain.example`,
    `your-vault`, `<prod-vm-ip>`, `example-hypervisor`, etc.

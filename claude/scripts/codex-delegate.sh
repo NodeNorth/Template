@@ -131,11 +131,11 @@ _check_secrets() {
     # Always pass the regex via -e so leading dashes in the pattern (e.g. PEM headers
     # "-----BEGIN ...") are never misinterpreted as grep options.
     if [[ -n "$pflag" && "$pflag" == "-iE" ]]; then
-      grep -qiE -e "$pregex" "$file" 2>/dev/null && { echo "ERROR: secret guard matched pattern [$pname] in brief. Aborting." >&2; echo "       Route secrets via 'op run --' or env vars on the Codex side." >&2; return 4; }
+      grep -qiE -e "$pregex" "$file" 2>/dev/null && { echo "ERROR: secret guard matched pattern [$pname] in brief. Aborting." >&2; echo "       Use Infisical 'infisical run --env=<env> -- <cmd>' (recommended default) or 1Password 'op run -- <cmd>' on the Codex side." >&2; return 4; }
     elif [[ -n "$pflag" ]]; then
-      grep -q "$pflag" -E -e "$pregex" "$file" 2>/dev/null && { echo "ERROR: secret guard matched pattern [$pname] in brief. Aborting." >&2; echo "       Route secrets via 'op run --' or env vars on the Codex side." >&2; return 4; }
+      grep -q "$pflag" -E -e "$pregex" "$file" 2>/dev/null && { echo "ERROR: secret guard matched pattern [$pname] in brief. Aborting." >&2; echo "       Use Infisical 'infisical run --env=<env> -- <cmd>' (recommended default) or 1Password 'op run -- <cmd>' on the Codex side." >&2; return 4; }
     else
-      grep -qE -e "$pregex" "$file" 2>/dev/null && { echo "ERROR: secret guard matched pattern [$pname] in brief. Aborting." >&2; echo "       Route secrets via 'op run --' or env vars on the Codex side." >&2; return 4; }
+      grep -qE -e "$pregex" "$file" 2>/dev/null && { echo "ERROR: secret guard matched pattern [$pname] in brief. Aborting." >&2; echo "       Use Infisical 'infisical run --env=<env> -- <cmd>' (recommended default) or 1Password 'op run -- <cmd>' on the Codex side." >&2; return 4; }
     fi
   done
   return 0

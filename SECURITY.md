@@ -20,16 +20,21 @@ This includes (but is not limited to):
 **Correct pattern — reference only, never value:**
 
 ```text
-# Good: op:// reference (resolved at runtime, never stored)
+# Good default: Infisical injects environment variables at process start; no .env file needed
+infisical run --env=dev -- ./deploy.sh
+
+# Good supported alternative: 1Password reference (resolved at runtime)
 MY_TOKEN=op://<vault>/<item>/<field>
 
 # Bad: literal value in any file
 MY_TOKEN=ghp_abc123...
 ```
 
-Store secrets in a dedicated secret manager (e.g. 1Password with `op://` placeholders,
-HashiCorp Vault, AWS Secrets Manager). Inject them at runtime via `op run --` or an
-equivalent wrapper. Never pass them as plain environment variables through CI logs.
+Store secrets in a dedicated secret manager. Use your secrets manager's runtime injection —
+**Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password
+`op run -- <cmd>`** — never hardcode or commit secret values. Infisical injects environment
+variables directly; it does not use 1Password-style `op://<vault>/<item>/<field>` paths.
+Never print injected values through CI logs.
 
 ---
 

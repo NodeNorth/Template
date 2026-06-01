@@ -32,7 +32,8 @@ Check which optional capabilities are present and report a table (present / miss
 |---|---|---|
 | Git | `git --version` | version control, worktrees |
 | GitHub CLI | `gh auth status` | PRs, issues, boards |
-| 1Password CLI | `op --version` / `op whoami` | secret injection (`op run --`) |
+| Infisical CLI | `infisical --version` | recommended-default secret injection (`infisical run --env=<env> -- <cmd>`) |
+| 1Password CLI | `op --version` / `op whoami` | supported-alternative secret injection (`op run -- <cmd>`) |
 | Codex CLI | `codex --version` | high-context repo delegation |
 | Gemini CLI | `gemini --version` | optional second opinion |
 | Python venv | `~/.claude/.venv/bin/python3 -c 'import yaml'` | queue/recipe tooling |
@@ -57,14 +58,16 @@ user/team, then ask the user whether to fill them. Common placeholders:
 
 - `your-org` — GitHub org / brand name
 - `your-domain.example` — primary domain
-- `your-vault` — 1Password vault name (in `op://your-vault/...` refs)
+- `your-vault` — 1Password vault name (only when using the supported `op://your-vault/...` alternative)
 - `<prod-vm-ip>`, `<lan-net>.*`, `<admin-ip>` — infrastructure addresses
 - `example-hypervisor`, `example-dev-vm`, `example-prod-vm` — host aliases
 
 Tell the user: these can be set as environment variables (e.g. `ORG_OWNER`, `VAULT_DIR`,
 `OBSIDIAN_VAULT`) — see `docs/CUSTOMIZE.md` — **or** filled in directly. Do **not** edit files
 to insert real values unless the user explicitly approves. Never write a real secret into any
-file; secrets belong in 1Password and are referenced via `op://`.
+file; use your secrets manager's runtime injection — **Infisical
+`infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password
+`op run -- <cmd>`** — never hardcode or commit secret values.
 
 ## Step 5 — Personality (optional)
 

@@ -5,7 +5,9 @@
 > (verified) must not be operated on. Keep this file out of any public repo if it contains real
 > infrastructure — it is gitignored in the template's `.gitignore`.
 >
-> Never store passwords or keys here. Reference credentials via 1Password `op://` only.
+> Never store passwords or keys here. Record only a secrets-manager key or reference; use
+> Infisical runtime injection by default or a 1Password `op://` reference as the supported
+> alternative.
 
 ## Schema
 

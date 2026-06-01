@@ -27,7 +27,7 @@ Confirm this is genuinely MCP *authoring*. Check the official spec/SDK for the t
 
 1. **Clarify the contract** — what tools/resources/prompts the server exposes, their input/output schemas, and which transport (stdio for local CLI integration; HTTP/SSE for networked). Apply `superpowers:brainstorming` if the scope is fuzzy.
 2. **Scaffold** — use the official SDK for the language. Define each tool with a strict JSON schema, clear descriptions (the model reads these to choose tools), and explicit error returns.
-3. **Least privilege & secrets** — no hardcoded credentials. Inject secrets via `op run --` / `op://` references (route credential setup to `secrets-manager`). Scope file/network access to the minimum needed.
+3. **Least privilege & secrets** — use your secrets manager's runtime injection — **Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password `op run -- <cmd>`** — never hardcode or commit secret values. Route credential setup to `secrets-manager`; scope file/network access to the minimum needed.
 4. **Test locally** — verify the handshake, tool listing, and at least one tool round-trip with the MCP inspector or a direct client before wiring into any agent config.
 5. **Wire in** — register in `~/.claude.json` / `.mcp.json` (or `settings.json` via `op run` for token injection). Standing model-callable access is security-sensitive → a `security-reviewer` pass before exposing anything that writes or touches production.
 6. **Stop gate** — apply `superpowers:verification-before-completion`: show the server starting, tools listing, and a successful call before claiming it works.
@@ -39,7 +39,7 @@ Confirm this is genuinely MCP *authoring*. Check the official spec/SDK for the t
 - Transport: stdio | http | sse
 - Tools: <name(schema)> …
 - Resources / Prompts: …
-- Secrets: <op:// references, never values>
+- Secrets: <runtime-injected keys or op:// references, never values>
 - Verification: <commands run + observed handshake/tool-call output>
 - Wiring: <config file + entry>
 - Follow-up / security review: <items>

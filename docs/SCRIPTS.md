@@ -79,7 +79,10 @@ Cross-references: [WORKFLOWS.md](WORKFLOWS.md) | [AGENTS.md](AGENTS.md) | GETTIN
 
 ---
 
-## Secrets and 1Password
+## Secrets and 1Password helper scripts
+
+Infisical is the recommended default secrets backend for new projects/setups. The scripts below
+remain available for projects using the fully supported 1Password alternative.
 
 | Script | Purpose | Mutates? | Example |
 |--------|---------|----------|---------|

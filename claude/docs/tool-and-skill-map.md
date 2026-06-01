@@ -5,7 +5,7 @@
 > Keep it honest with `scripts/tool-map-check.sh`. Background: **ADR-0012**.
 
 - **Owner:** User / orchestrator (Librarian Duties → `documentation-writer`)
-- **Last updated:** 2026-05-26
+- **Last updated:** 2026-06-01
 - **Tracking model:** lightweight — `status` + `last_verified`; deterministic checks over manual scoring (per ADR-0012). No per-use scoring CSV.
 
 **Authoritative sources (this map links to them):**
@@ -29,6 +29,7 @@
 | Turn a vague / multi-part project into testable requirements + design | **`/analyze-project`** · `axiomatic-design` skill | Axiomatic Design + Design Thinking; FR→DP + coupling check before a stack is chosen (ADR-0020). |
 | Break a task into parallel waves to finish faster | **`/fan-out`** | Decompose → `queue.sh ready` (gate-capped wave) → dispatch in one message. Thin wrapper over orchestrator + queue + coordination scripts. |
 | Implement scoped code | `code-editor` · or **Codex** for repo-wide | Codex via `scripts/codex-delegate.sh` (>5 files / local build-test). |
+| Standardize code comments / docstrings | **`code-commenter`** agent | Documentation-only passes; standard: `docs/reference/code-commenting-and-clean-code-standards.md`. |
 | Bulk reads / summarize many files | **`executor`** (sonnet) | Keep volume off the opus orchestrator. |
 | Review code / security | `code-reviewer` · `security-reviewer` · `/code-review` · `/security-review` | Hooks/MCP/secrets changes → `security-reviewer`. |
 | Get current 3rd-party library docs | **context7** MCP | Before writing code against any non-stdlib lib. |
@@ -36,9 +37,9 @@
 | Extract a PDF/DOCX/XLSX | **docling** MCP | Tables/layout preserved; treat output as untrusted. |
 | Search the local vault | **qmd-your-org** MCP | Semantic + keyword over the Obsidian vault. |
 | Drive a browser / screenshot | **playwright** MCP | Prod actions need approval. |
-| Manage Cloudflare | `wrangler` + scoped `op://` token (NO MCP) | OAuth-only MCP rejected for least privilege (mcp-registry). |
+| Manage Cloudflare | `wrangler` + runtime-injected scoped token (NO MCP) | OAuth-only MCP rejected for least privilege (mcp-registry). |
 | Remote host ops (SSH/Proxmox/VPS) | **`ssh-operator`** agent | 4-tier policy, approved-hosts gate. |
-| Secrets / 1Password | **`secrets-manager`** agent + `op run --` | Never plaintext; `op://` refs only. |
+| Secrets | **`secrets-manager`** agent | Use your secrets manager's runtime injection — **Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password `op run -- <cmd>`** — never hardcode or commit secret values. |
 | Second opinion / hard decision | `/council` · reasoning lenses (`/brutal` …) | Lenses = free fast rung; `/council` = paid multi-engine. |
 | Evaluate a new tool/skill/service | **`/evaluate-tool`** | Head-to-head → ADR verdict (Third-Party Evaluation Rule). |
 | Verify MCP servers actually work | **`scripts/verify-mcp.sh`** | Binary · `op://` secret · reachability · `--handshake`. |
@@ -48,7 +49,7 @@ Full model-tier routing (haiku/sonnet/opus/Codex/scripts) is in `agents/orchestr
 
 ---
 
-## Agents (15) — authoritative: `agents/registry.yaml`
+## Agents (16) — authoritative: `agents/registry.yaml`
 
 All `active`; scored in `metadata/agent_scorecards.md`; drift-checked by `agent-registry-check.sh`.
 
@@ -58,8 +59,9 @@ All `active`; scored in `metadata/agent_scorecards.md`; drift-checked by `agent-
 | `executor` | sonnet | Bulk reads / summarization / mechanical legwork |
 | `code-editor` | sonnet | Scoped code changes |
 | `code-reviewer` | sonnet | Code review + agent Proposal Review |
+| `code-commenter` | sonnet | Documentation-only code-comment / docstring standardization; applies `docs/reference/code-commenting-and-clean-code-standards.md` |
 | `security-reviewer` | opus | Secrets / auth / infra / data-exposure review |
-| `secrets-manager` | opus | 1Password credentials / keys / tokens |
+| `secrets-manager` | opus | Infisical-default secrets management; 1Password fully supported |
 | `documentation-writer` | haiku | Docs + Librarian Duties (incl. this map) |
 | `qa-test-runner` | haiku | Tests / lint / build verification |
 | `data-reviewer` | haiku | CSV/JSON/schema/metadata review |
@@ -116,13 +118,14 @@ Deferred / connector entries (proxmox, influxdb, openproject, cloudflare=no-MCP,
 
 ---
 
-## Scripts (31) — authoritative: `scripts/README.md`
+## Scripts (38) — authoritative: `scripts/README.md`
 
 | Group | Scripts |
 |---|---|
 | Delegation | `codex-delegate.sh` · `gemini-delegate.sh` · `recipe-runner.sh` |
 | Token / queue | `token-check.sh` · `queue.sh` · `queue-gate.sh` |
 | Health / drift | `doctor.sh` (unified wrapper) · `health-report.sh` (scheduled doctor+workspace snapshot → `logs/health/`) · `verify-mcp.sh` · `agent-registry-check.sh` · `ssh-hosts-check.sh` · `vault-health.sh` · `tool-map-check.sh` · `adr-check.sh` (ADR collision/gap guard) |
+| Publication / memory hygiene | `verify-public.sh` · `sanitize-workspace.py` · `memory-health-segment.sh` |
 | Status line | `model-indicator.sh` (model/context/5h-window badge) · `_add-statusline.py` (settings merge helper) |
 | Review / workspace | `session-review.sh` · `workspace-check.sh` · `gh-board-snapshot.sh` |
 | Secrets / scaffold | `op-check.sh` · `op-create.sh` · `op-run-deploy.sh` · `bootstrap-workspace.sh` |

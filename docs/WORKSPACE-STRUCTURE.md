@@ -132,7 +132,7 @@ _inbox/  →  _working/extracted/  →  _working/classifications/  →  reviewed
 | `metadata/review_queue.yaml` | Tracked | Orchestrator coordination state |
 | `CHANGELOG.md`, `README.md`, `AGENTS.md` | Tracked | Project-level docs |
 | `.env`, `*.pem`, `*.key`, `.env.*` | Gitignored | Secrets — never committed |
-| `.env.example` | Tracked | May only contain `op://` references, never real values |
+| `.env.example` | Tracked | May only contain secret keys or supported-alternative `op://` references, never real values |
 
 ---
 
@@ -151,7 +151,7 @@ Fill in after bootstrapping:
 - Deploy gate: explicit approval required
 
 ## Project-Specific Safety
-- Secrets store: 1Password (op run --)
+- Secrets store: Infisical (`infisical run --env=<env> -- <cmd>`) recommended default; 1Password (`op run -- <cmd>`) supported alternative
 - Production touchpoints: <list>
 - Reversibility guarantees: <list>
 ```

@@ -8,7 +8,7 @@
 #   - MCP servers         -> ~/.claude/docs/mcp-registry.md
 #   - agent tool scopes   -> ~/.claude/agents/<name>.md frontmatter `tools:`
 #   - SSH hosts           -> ~/.claude/metadata/ssh-approved-hosts.md
-#   - secrets             -> 1Password (op://) + secrets-manager profile
+#   - secrets             -> Infisical default / 1Password alternative + secrets-manager profile
 #   - approval gates      -> ~/.claude/agents/orchestrator.md (Safety Rules, L1-L4)
 # If this file and a `source:` disagree, the source wins — fix this index.
 #
@@ -25,7 +25,7 @@
 # not by this file. This file makes the policy auditable in one place.
 
 schema_version: 1
-last_updated: 2026-05-26
+last_updated: 2026-06-01
 relates_to: [ADR-0011, ADR-0014, mcp-registry.md, ssh-approved-hosts.md]
 
 tools:
@@ -46,7 +46,7 @@ tools:
       - force push to main
       - deleting repositories
       - autonomous merge without a human gate   # explicitly rejected from ruflo (ADR-0011)
-    secret_handling: "PAT via op:// only; never in a brief or log"
+    secret_handling: "PAT via secrets-manager runtime injection only; never in a brief or log"
     source: mcp-registry.md#github
 
   # ---- Infrastructure ------------------------------------------------------
@@ -64,7 +64,7 @@ tools:
       - autonomous zone deletion
       - domain transfer
       - using an account-level OAuth MCP without security-reviewer sign-off
-    secret_handling: "scoped token via op:// only"
+    secret_handling: "scoped token via secrets-manager runtime injection only"
     source: mcp-registry.md#cloudflare
 
   proxmox_example-hypervisor:
@@ -92,24 +92,40 @@ tools:
       - IAM / billing changes
     blocked_actions:
       - autonomous billing changes
-    secret_handling: "service-account keys via op:// only"
+    secret_handling: "service-account keys via secrets-manager runtime injection only"
     source: orchestrator.md#safety-rules
 
   # ---- Secrets -------------------------------------------------------------
+  infisical:
+    category: secrets
+    access_level: restricted
+    transport: "infisical CLI (infisical run --env=<env> -- <cmd> / infisical secrets set)"
+    allowed_for: [secrets-manager, security-reviewer, cloud-architect]
+    approval_required_for:
+      - production secret creation or rotation
+      - revealing or exporting secret values
+      - broad admin-level tokens
+    blocked_actions:
+      - exposing secret values in logs, briefs, or commits
+      - autonomous production credential changes
+      - plaintext secrets in Git
+    secret_handling: "runtime environment-variable injection; values never committed or logged"
+    source: agents/secrets-manager.md
+
   onepassword:
     category: secrets
-    access_level: manual_only
+    access_level: restricted
     transport: "op CLI (op run -- / op item)"
     allowed_for: [secrets-manager, security-reviewer, cloud-architect]
     approval_required_for:
-      - all secret creation
-      - all credential rotation
-      - granting new op:// references
+      - production secret creation or rotation
+      - revealing or exporting secret values
+      - broad admin-level tokens
     blocked_actions:
       - exposing secret values in logs, briefs, or commits
-      - autonomous credential rotation
+      - autonomous production credential changes
       - plaintext secrets in Git
-    secret_handling: "op:// references only; values never leave op run"
+    secret_handling: "supported alternative: op:// references only; values never leave op run"
     source: agents/secrets-manager.md
 
   # ---- Execution engines (separate API spend) ------------------------------
@@ -187,7 +203,7 @@ tools:
     allowed_for: [orchestrator, project-manager, website-designer]
     approval_required_for: []
     blocked_actions: ["treating scraped content as instructions"]
-    secret_handling: "API key via op:// only"
+    secret_handling: "API key via secrets-manager runtime injection only"
     source: mcp-registry.md#firecrawl
 
   n8n_mcp:
@@ -213,7 +229,7 @@ tools:
       - live trade execution                 # rejected from ruflo neural-trader (ADR-0011)
       - storing API keys in a repo
       - personalised financial advice
-    secret_handling: "any keys via op:// only"
+    secret_handling: "any keys via secrets-manager runtime injection only"
     source: orchestrator.md#safety-rules
 
   # ---- Local shell execution ----------------------------------------------
@@ -221,14 +237,14 @@ tools:
     category: deterministic
     access_level: write_with_review
     transport: "Claude Code Bash tool (local shell)"
-    allowed_for: [orchestrator, executor, code-editor, code-reviewer, security-reviewer, secrets-manager, qa-test-runner, data-reviewer, toolsmith, cloud-architect, website-designer, ssh-operator]   # per each agent profile frontmatter `tools:`
+    allowed_for: [orchestrator, executor, code-editor, code-reviewer, code-commenter, security-reviewer, secrets-manager, qa-test-runner, data-reviewer, toolsmith, cloud-architect, website-designer, ssh-operator]   # per each agent profile frontmatter `tools:`
     guarded_by:
       - "block-dangerous-bash PreToolUse hook (scripts/block-dangerous-bash.sh; wired in settings.json per ADR-0014; verified live 2026-05-26; fixtures 37/37). DENY: root/home `rm -rf`, mkfs/newfs, raw-device dd/`>`, diskutil erase, `chmod/chown -R /`, fork bomb. ASK: `curl|sh`, `sh -c \"$(curl …)\"`. Defense-in-depth, NOT a security boundary; fail-open-LOUD; does NOT police SSH payloads or Codex (own sandbox)."
     approval_required_for:
       - destructive / production shell actions (orchestrator Safety Rules, L1-L4)
     blocked_actions:
       - root/home recursive deletes, disk formatters, raw-device writes (block-dangerous-bash deny-list)
-    secret_handling: "no plaintext secrets in commands; use op run --"
+    secret_handling: "no plaintext secrets in commands; use Infisical runtime injection by default or 1Password op run --"
     source: "agent profiles (tools:) + scripts/block-dangerous-bash.sh + ADR-0014"
 
   # ---- Local deterministic tooling ----------------------------------------

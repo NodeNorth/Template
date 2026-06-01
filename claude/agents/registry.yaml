@@ -20,7 +20,7 @@
 # by ~/.claude/scripts/agent-registry-check.sh.
 
 schema_version: 1
-last_updated: 2026-05-24
+last_updated: 2026-06-01
 
 agents:
   - name: orchestrator
@@ -36,7 +36,7 @@ agents:
     when_not_to_call:
       - "Single-line trivial edits"
       - "Pure factual questions with no action"
-    integrates_with: [executor, code-editor, code-reviewer, security-reviewer, secrets-manager, documentation-writer, qa-test-runner, data-reviewer, toolsmith, cloud-architect, website-designer, project-manager, localization-copy, ssh-operator]
+    integrates_with: [executor, code-editor, code-reviewer, code-commenter, security-reviewer, secrets-manager, documentation-writer, qa-test-runner, data-reviewer, toolsmith, cloud-architect, website-designer, project-manager, localization-copy, ssh-operator]
     owner: user
     created: 2026-05-20
     last_reviewed: 2026-05-23
@@ -106,6 +106,28 @@ agents:
     review_cadence_days: 30
     scorecard_ref: ~/.claude/metadata/agent_scorecards.md#code-reviewer
 
+  - name: code-commenter
+    profile: ~/.claude/agents/code-commenter.md
+    model: sonnet
+    color: green
+    status: active
+    role: "Documentation-only code-comment and docstring standardization; applies the workspace commenting + Clean Code standard without changing runtime behavior"
+    when_to_call:
+      - "Comment / docstring quality pass on a file, module, or PR"
+      - "Documentation-vs-code mismatch review"
+      - "Handover-readiness pass for code comments and public-API docs"
+    when_not_to_call:
+      - "Logic, behavior, control-flow, rename, or formatting changes (→ code-editor)"
+      - "Correctness / maintainability / bug review (→ code-reviewer)"
+      - "Security posture judgments (→ security-reviewer)"
+      - "Workspace prose docs, READMEs, runbooks, or ADRs (→ documentation-writer)"
+    integrates_with: [orchestrator, code-editor, code-reviewer, security-reviewer, documentation-writer]
+    owner: user
+    created: 2026-06-01
+    last_reviewed: 2026-06-01
+    review_cadence_days: 30
+    scorecard_ref: ~/.claude/metadata/agent_scorecards.md#code-commenter
+
   - name: security-reviewer
     profile: ~/.claude/agents/security-reviewer.md
     model: opus
@@ -130,11 +152,11 @@ agents:
     model: opus
     color: red
     status: active
-    role: "1Password credential / SSH key / API token / service account management; autonomous non-prod credential provisioning"
+    role: "Infisical-default secrets management with full 1Password support; credential / SSH key / API token / service account management; autonomous non-prod credential provisioning"
     when_to_call:
       - "Credential creation, rotation, or organization"
-      - "Autonomous create-on-the-go of non-prod passwords/logins/tokens/SSH keys (via op-create.sh)"
-      - "Designing op:// references"
+      - "Autonomous create-on-the-go of non-prod passwords/logins/tokens/SSH keys"
+      - "Designing runtime injection or 1Password op:// references"
       - "Setting up scoped tokens"
     when_not_to_call:
       - "Tasks that don't touch secrets"
@@ -145,7 +167,7 @@ agents:
     last_reviewed: 2026-05-25
     review_cadence_days: 30
     scorecard_ref: ~/.claude/metadata/agent_scorecards.md#secrets-manager
-    notes: "2026-05-25: added autonomous non-prod credential provisioning + ~/.claude/scripts/op-create.sh (prod gated behind --approved)."
+    notes: "Infisical is the recommended default for new projects/setups; 1Password remains fully supported. 2026-05-25: added autonomous non-prod credential provisioning + the 1Password-specific ~/.claude/scripts/op-create.sh (prod gated behind --approved)."
 
   - name: documentation-writer
     profile: ~/.claude/agents/documentation-writer.md
@@ -311,7 +333,7 @@ agents:
       - "Editing remote config files on a live host (Caddy, Docker Compose, systemd, nftables)"
     when_not_to_call:
       - "Designing topology without touching a live host (→ cloud-architect)"
-      - "Creating / rotating / reading 1Password items, SSH keys, or API tokens (→ secrets-manager)"
+      - "Creating / rotating / reading secret records, SSH keys, or API tokens (→ secrets-manager)"
       - "Auditing remote-ops output for security posture (→ security-reviewer)"
       - "Repo-wide refactor not tied to a single host (→ Codex via orchestrator)"
     integrates_with: [orchestrator, cloud-architect, secrets-manager, security-reviewer]

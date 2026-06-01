@@ -144,7 +144,7 @@ Stop condition: All subcommands tested against the actual scripts, no invented f
 | **Yellow** | $40–90 | 400K–800K tok/min | Advisory; watch burn | script, haiku, sonnet, opus, codex, gemini |
 | **Red** | > $90 or projection > $250 | > 800K tok/min | Defer opus | script, haiku, sonnet, codex, gemini |
 
-Codex and Gemini each have separate spend ceilings (runaway guards: > $150 Codex/day or > $80 Gemini/day). These are **separate API spend** (not covered by the Claude Max 20x subscription) — use them liberally up to their ceilings.
+Codex and Gemini each have separate spend ceilings (runaway guards: > $150 Codex/day or > $80 Gemini/day). These are **separate API spend** (not covered by the Claude Max 20x subscription) — actively prefer Codex for repo work and keep Gemini opt-in.
 
 ---
 

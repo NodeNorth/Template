@@ -8,7 +8,7 @@ Add anything specific to this project below (it overrides the user-level default
 
 - _e.g._ "All code is Python 3.11. Run `pytest -q` for verification."
 - _e.g._ "Production deploys are gated on a `git tag` push."
-- _e.g._ "This project uses `op://...` for all secrets."
+- _e.g._ "This project uses Infisical runtime injection for all secrets."
 
 ## Project Layout
 

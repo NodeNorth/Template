@@ -12,6 +12,6 @@ This project follows the user-level rules in `~/.claude/CLAUDE.md`. Add project-
 
 ## Project-Specific Safety
 
-- _Secrets store_: 1Password (`op run --`)
+- _Secrets store_: Infisical (`infisical run --env=<env> -- <cmd>`) recommended default; 1Password (`op run -- <cmd>`) supported alternative
 - _Production touchpoints_: TBD
 - _Reversibility guarantees_: TBD

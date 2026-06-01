@@ -230,7 +230,7 @@ The daily `workspace-check.sh --scope daily` includes a multi-session coordinati
 | `proxmox` | Hypervisor / VM / LXC operations |
 | `github-actions` | Workflow edits or runs |
 | `deploy` | Any deployment |
-| `secrets` | 1Password / credential operations |
+| `secrets` | Secrets-manager / credential operations |
 | `git-index:<repo>` | Committing in a checkout another session may also commit in |
 
 ### Failure recovery
@@ -250,9 +250,11 @@ The daily `workspace-check.sh --scope daily` includes a multi-session coordinati
 | Engine | Use for |
 |--------|---------|
 | **Codex** | Large repo context, repo-wide inspection, many-file implementation, local execution, high-token-capacity work |
-| **Gemini** | Google ecosystem work, second opinions, exploratory reads, extra-large context scans |
+| **Gemini** | OPTIONAL / opt-in second opinions, Google ecosystem work, exploratory reads, extra-large context scans |
 
-Both are **separate API spend** from the Claude Max subscription. Use them liberally within their daily ceilings (Codex: $150/day runaway guard; Gemini: $80/day runaway guard).
+Both are **separate API spend** from the Claude Max subscription. Actively prefer Codex for
+high-context repo work; keep Gemini opt-in (Codex: $150/day runaway guard; Gemini: $80/day runaway
+guard).
 
 ### Codex delegation
 
@@ -287,7 +289,9 @@ Transcripts land in `<cwd>/_working/gemini-runs/<timestamp>-<slug>.log`.
 
 - State goal, allowed scope, relevant files, restrictions, verification commands, required output.
 - **Never embed secrets** — the wrappers scan for tokens, PEM headers, env assignments, and database URLs with inline credentials; they abort with exit 4 on any match.
-- Use `op run --` for credential injection on the delegated side.
+- Use your secrets manager's runtime injection — **Infisical
+  `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password
+  `op run -- <cmd>`** — never hardcode or commit secret values.
 - Codex/Gemini do not close tasks — the orchestrator reviews the transcript and decides accept / follow-up / escalate.
 
 ### Recipe runner (autonomous, opt-in)

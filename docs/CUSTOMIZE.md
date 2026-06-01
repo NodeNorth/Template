@@ -13,15 +13,15 @@ environment variable where a script reads one):
 |---|---|---|
 | `your-org` | GitHub org / brand name | `acme` |
 | `your-domain.example` | primary domain | `acme.com` |
-| `your-vault` | 1Password vault name (in `op://your-vault/...`) | `Acme` |
+| `your-vault` | 1Password vault name (only when using the supported `op://your-vault/...` alternative) | `Acme` |
 | `<prod-vm-ip>` | production VM address | `203.0.113.10` |
-| `<lan-hypervisor-ip>` | hypervisor LAN address | `10.0.0.2` |
-| `<lan-dev-vm-ip>` | dev/test VM address | `10.0.0.3` |
+| `<lan-hypervisor-ip>` | hypervisor LAN address | `10.x.x.x` |
+| `<lan-dev-vm-ip>` | dev/test VM address | `10.x.x.x` |
 | `<lan-net>.*` | LAN subnet | `10.0.0.x` |
 | `<admin-ip>` | your admin/allowlist IP | `198.51.100.5` |
 | `example-hypervisor` | hypervisor host alias | `pve` |
 | `example-dev-vm` | dev VM alias | `dev01` |
-| `example-prod-vm` | prod VM alias | `frontdoor` |
+| `example-prod-vm` | prod VM alias | `edge-vm` |
 
 Quick scan for anything you've missed:
 
@@ -45,15 +45,19 @@ shell profile (`~/.zshrc`, `~/.bashrc`):
 
 Check a script's header for the exact variable and default before relying on it.
 
-## Secrets (1Password)
+## Secrets (Infisical default; 1Password supported)
 
-This system never stores secrets in files. Credentials are referenced as
-`op://your-vault/Item/field` and injected at runtime with `op run --`.
+This system never stores secrets in files. Use your secrets manager's runtime injection —
+**Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password
+`op run -- <cmd>`** — never hardcode or commit secret values.
 
-1. Install and sign in to the [1Password CLI](https://developer.1password.com/docs/cli/).
-2. Create a vault and items for the credentials you need (SSH keys, API tokens, etc.).
-3. Update the `op://your-vault/...` references to match your vault and item names.
-4. Verify: `~/.claude/scripts/op-check.sh`.
+For Infisical: install the CLI, run `infisical login`, run `infisical init` to write
+`.infisical.json`, then store keys with `infisical secrets set KEY=value`. Runtime injection
+provides environment variables directly; no `.env` file is needed.
+
+For the supported 1Password alternative: install and sign in to the
+[1Password CLI](https://developer.1password.com/docs/cli/), create the required vault/items,
+update the `op://your-vault/...` references, and verify with `~/.claude/scripts/op-check.sh`.
 
 > Never paste a real secret into any file, prompt, or commit — not even an example.
 
@@ -70,7 +74,7 @@ This system never stores secrets in files. Credentials are referenced as
 ## MCP servers
 
 `settings.example.json` ships with `"mcpServers": {}`. Add your own MCP servers there (or via
-`claude mcp add-json ...`), referencing secrets through `op://`. See
+`claude mcp add-json ...`), using runtime-injected keys or supported-alternative `op://` refs. See
 `~/.claude/docs/runbooks/mcp-management.md` and `~/.claude/docs/mcp-registry.md`.
 
 ## Personality

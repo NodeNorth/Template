@@ -145,7 +145,7 @@ try:
     if not daily:
         raise ValueError("no daily data")
     cost = daily[-1].get("totalCost", None)
-    # Gemini = separate API spend; generous ceiling (used liberally). Rarely populated.
+    # Gemini = optional separate API spend with a generous ceiling. Rarely populated.
     state = "constrained" if (cost is not None and cost > 80) else "ok"
     print(json.dumps({"state": state, "costUSD": round(cost, 4) if cost is not None else None}))
 except Exception:

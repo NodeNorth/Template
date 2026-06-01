@@ -5,14 +5,6 @@ All notable changes to this template are documented here. Format loosely follows
 
 ## [Unreleased]
 
-### Added
-- **Collaboration artifact templates** (`claude/templates/collab/`):
-  `handoff.md`, `review.md`, `verification.md`, `task.md` — durable, committable
-  session-to-session handoff / independent-review / verification-evidence / task-spec
-  artifacts. They reference the existing coordination scripts (`session-preflight.sh`,
-  `worktree-task.sh`, `queue.sh`) rather than introducing a parallel locking/taskboard
-  mechanism — the runtime coordination layer (locks/claims/queue) remains authoritative.
-
 ## [0.2.0] — 2026-05-30
 
 Safe-defaults & publication-safety release. Hardens the template for broad reuse.
@@ -31,6 +23,20 @@ Safe-defaults & publication-safety release. Hardens the template for broad reuse
   CHANGELOG/DECISIONS/IMPROVEMENTS/LESSONS_LEARNED/OPEN_POINTS/PROJECT_MEMORY/RUNBOOK/
   TOOL_REGISTRY living-dossier set.
 - **Power-user settings profile** (`claude/settings.local.poweruser.example.json`).
+- **Collaboration artifact templates** (`claude/templates/collab/`):
+  `handoff.md`, `review.md`, `verification.md`, `task.md` — durable, committable
+  session-to-session handoff / independent-review / verification-evidence / task-spec
+  artifacts. They reference the existing coordination scripts (`session-preflight.sh`,
+  `worktree-task.sh`, `queue.sh`) rather than introducing a parallel locking/taskboard
+  mechanism — the runtime coordination layer (locks/claims/queue) remains authoritative.
+- **`code-commenter` agent** + canonical commenting / Clean Code standard at
+  `claude/docs/reference/code-commenting-and-clean-code-standards.md`.
+- **Doctrine rules in `claude/CLAUDE.md`**: a **Planning** rule (plan before executing any
+  major task/change; evaluate which tools/agents/scripts to use — custom + built-in — how and
+  when), a **Testing & Verification** rule (design tests up front, run them before declaring
+  done, test often, record bugs/anomalies in the project lessons log), and an **Evaluation,
+  Performance & Logging** rule (review each tool/agent/skill's performance + value per use, log
+  to scorecards / session-review / task-verdict, run skill-evaluation tests when appropriate).
 
 ### Changed
 - **Safe-by-default settings**: `settings.local.example.json` now auto-approves only
@@ -41,6 +47,10 @@ Safe-defaults & publication-safety release. Hardens the template for broad reuse
   bug where it exited non-zero on a successful run; honest wording.
 - `CONTRIBUTING.md` now uses `verify-public.sh` + a gitignored denylist instead of a
   hardcoded brand grep.
+- **Infisical** is the recommended default secrets backend for new projects/setups;
+  **1Password** remains fully supported.
+- **Gemini** is repositioned as an optional / opt-in second-opinion and extra
+  large-context engine; Codex remains the primary high-context worker.
 
 ### Security
 - Sanitizer/verifier are explicitly framed as **best-effort** (pair with gitleaks); gitleaks

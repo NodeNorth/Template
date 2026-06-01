@@ -18,12 +18,12 @@ A multi-engine AI operations workspace in which **Claude is the central orchestr
 | **Specialist agents** | 15 role-scoped sub-agents invoked on demand. | Expert handling per domain; parallel throughput. |
 | **Token-gated queue** | Work waits for an affordable token window; cross-engine failover when an engine is exhausted. | No stalled or blown-budget runs; resilient delivery. |
 | **Governance** | Registry + scorecards; new agents pass a 4-of-10 gate; decisions logged as ADRs; a drift-checker enforces consistency. | Auditable, controlled growth — no sprawl. |
-| **Safety rails** | Secrets only via 1Password (`op://`); destructive/production actions need explicit approval; verification before "done". | Protects production, credentials, client data. |
+| **Safety rails** | Secrets use runtime injection; destructive/production actions need explicit approval; verification before "done". | Protects production, credentials, client data. |
 | **Memory** | Three tiers: operational config (`~/.claude`), native session memory, Obsidian knowledge vault with local search. | Continuity across sessions; one source of truth per fact. |
 
 **Operating principle:** *Reasoning is for judgment. Tools are for evidence. Scripts are for repeatable checks. Subagents are for specialist work. The orchestrator is for coordination.* On Max 20x, default to **opus + max thinking for judgment**; push bulk/mechanical volume to sonnet/Codex/scripts because they are the right tool, not merely the cheap one.
 
-**Current posture (2026-05-25):** git-tracked (remote `your-org/claude-workspace`); vault is a separate local repo. All engines live — Codex `gpt-5.5` v0.132, Gemini v0.43, 1Password CLI v2.34, local qmd search. Health checks passing.
+**Current posture (2026-05-25):** git-tracked (remote `your-org/claude-workspace`); vault is a separate local repo. All engines live — Codex `gpt-5.5` v0.132, optional Gemini v0.43, configured secrets-backend CLI, local qmd search. Health checks passing.
 
 ---
 
@@ -44,7 +44,7 @@ A multi-engine AI operations workspace in which **Claude is the central orchestr
 ### Token states
 | State | Routing |
 |---|---|
-| **Green** | Normal — opus for judgment, use Codex/Gemini freely. |
+| **Green** | Normal — opus for judgment, actively prefer Codex for repo work; keep Gemini opt-in. |
 | **Yellow** | Keep opus for judgment; push volume to sonnet/Codex/scripts. |
 | **Red** | Opus only at decision points; defer heavy work; notify user. |
 
@@ -56,7 +56,7 @@ A multi-engine AI operations workspace in which **Claude is the central orchestr
 | code-editor | sonnet | Scoped code changes, refactors, config |
 | code-reviewer | sonnet | Correctness/security review; agent-proposal review |
 | security-reviewer | opus | Secrets, auth, infra, data-exposure review |
-| secrets-manager | opus | 1Password credentials / SSH keys / tokens |
+| secrets-manager | opus | Infisical-default secrets management; 1Password supported |
 | documentation-writer | haiku | Docs, registry/scorecard upkeep, stale-doc pruning |
 | qa-test-runner | haiku | Tests, lint, build checks, validation |
 | data-reviewer | haiku | CSV/JSON/schema/metadata quality |
@@ -77,7 +77,7 @@ A multi-engine AI operations workspace in which **Claude is the central orchestr
 `README.md` (index) · `CLAUDE.md` (global instructions) · `agents/registry.yaml` (roster) · `docs/agent-system-evolution.md` (how to add agents) · `metadata/agent_scorecards.md`.
 
 ### Approval-required actions (never auto-run)
-Deleting files · overwriting folders · production deploys · DNS changes · auth changes · DB migrations · credential changes · payments · external messages · trades. → Produce plan + risk + rollback + verification, then request approval. **Secrets only via `op run --` / `op://` — never in a brief, transcript, or commit.**
+Deleting files · overwriting folders · production deploys · DNS changes · auth changes · DB migrations · credential changes · payments · external messages · trades. → Produce plan + risk + rollback + verification, then request approval. Use your secrets manager's runtime injection — **Infisical `infisical run --env=<env> -- <cmd>` (recommended default)** or **1Password `op run -- <cmd>`** — never hardcode or commit secret values.
 
 ---
 

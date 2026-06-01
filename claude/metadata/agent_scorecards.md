@@ -53,6 +53,7 @@ challenge for new/changed agents; `documentation-writer` records results here;
 <a id="executor"></a>
 <a id="code-editor"></a>
 <a id="code-reviewer"></a>
+<a id="code-commenter"></a>
 <a id="security-reviewer"></a>
 <a id="secrets-manager"></a>
 <a id="documentation-writer"></a>
@@ -71,8 +72,9 @@ challenge for new/changed agents; `documentation-writer` records results here;
 | executor | Baseline | **Medium** | **Low** (sonnet) | Baseline | **Review after first 3 real uses** (5-check plan below) | — | Sonnet-pinned bulk-work aide. Overlap Risk **Medium**: overlaps built-in `general-purpose`; distinguishing value is the sonnet model-pin. **5-check verification:** (1) model-pin held — ran on sonnet not opus; (2) scope adherence — no expansion beyond brief; (3) escalation accuracy — judgment returned to orchestrator; (4) output compactness — tables/bullets, no prose dumps; (5) overhead net-positive — cold-start cost < opus context saved. |
 | code-editor | Baseline | Baseline | Baseline | Baseline | Score after next use | — | — |
 | code-reviewer | Baseline | Baseline | Baseline | Baseline | Score after next use | — | Proposal Review mode for new/changed agents |
+| code-commenter | Baseline | Baseline | Baseline | Baseline | Score after next use | — | Documentation-only code-comment specialist; standard at docs/reference/code-commenting-and-clean-code-standards.md |
 | security-reviewer | Baseline | Baseline | Baseline | Baseline | Score after next use | — | — |
-| secrets-manager | Baseline | Baseline | Baseline | Baseline | Review on first real use | — | Autonomous non-prod credential provisioning via op-create.sh; prod gated |
+| secrets-manager | Baseline | Baseline | Baseline | Baseline | Review on first real use | — | Infisical-default secrets management; 1Password-specific op-create.sh remains supported; prod gated |
 | documentation-writer | Baseline | Baseline | Baseline | Baseline | Score after next use | — | Also owns Librarian Duties (registry/scorecard curation) |
 | qa-test-runner | Baseline | Baseline | Baseline | Baseline | Score after next use | — | — |
 | data-reviewer | Baseline | Baseline | Baseline | Baseline | Score after next use | — | — |
@@ -109,4 +111,5 @@ _None yet._ When an agent is moved to `~/.claude/agents/_archive/`, add a row he
 
 | Date | Reviewer | Changes |
 |---|---|---|
+| 2026-06-01 | orchestrator | Added `code-commenter` at Baseline for documentation-only code-comment and docstring standardization. |
 | — | orchestrator | Initial scorecard creation. All active agents seeded at Baseline. |
