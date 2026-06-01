@@ -1,0 +1,39 @@
+{
+  "_comment": "POWER-USER profile (OPT-IN). Copy to settings.local.json ONLY on a machine you fully trust. Beyond the safe profile this also auto-approves git writes (add / commit / branch / switch / worktree) and 1Password reads (op item get / op read / op run --). It still does NOT auto-approve push, deploy, remote/SSH, database, or destructive commands — those always require explicit approval. Customize placeholders to your real values; delete entries you do not use.",
+  "permissions": {
+    "defaultMode": "plan",
+    "allow": [
+      "Read(//$HOME/.claude/**)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git worktree:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(op item get:*)",
+      "Bash(op read:*)",
+      "Bash(op run --:*)",
+      "Bash(ccusage:*)",
+      "Bash(~/.claude/scripts/token-check.sh:*)",
+      "Bash(~/.claude/scripts/workspace-check.sh:*)",
+      "Bash(~/.claude/scripts/doctor.sh:*)",
+      "Bash(~/.claude/scripts/health-report.sh:*)",
+      "Bash(~/.claude/scripts/agent-registry-check.sh:*)",
+      "Bash(~/.claude/scripts/adr-check.sh:*)",
+      "Bash(~/.claude/scripts/queue.sh:*)",
+      "Bash(~/.claude/scripts/queue-gate.sh:*)",
+      "Bash(~/.claude/scripts/session-status.sh:*)",
+      "Bash(~/.claude/scripts/session-preflight.sh:*)",
+      "Bash(~/.claude/scripts/verify-mcp.sh:*)",
+      "Bash(~/.claude/scripts/verify-public.sh:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

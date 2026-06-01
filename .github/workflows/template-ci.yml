@@ -1,0 +1,57 @@
+name: template-ci
+
+# Validates the template on every push to main and every PR:
+# shell + python syntax, safety-hook fixtures, and the pre-publish secret/leak
+# scan. ShellCheck is informational; the rest are hard gates.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax (bash -n) — hard gate
+        run: |
+          n=0
+          for f in claude/scripts/*.sh scripts/*.sh; do
+            [ -e "$f" ] || continue
+            bash -n "$f"
+            n=$((n+1))
+          done
+          echo "parsed $n shell scripts"
+
+      - name: Python syntax (compileall) — hard gate
+        run: python3 -m compileall -q claude/scripts
+
+      - name: ShellCheck — informational
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y shellcheck >/dev/null
+          find claude/scripts scripts -name '*.sh' -print0 2>/dev/null \
+            | xargs -0 -r shellcheck -S warning || true
+
+      - name: Safety-hook fixtures — hard gate
+        run: |
+          if [ -f claude/scripts/block-dangerous-bash.fixtures.sh ]; then
+            bash claude/scripts/block-dangerous-bash.fixtures.sh
+          fi
+          if [ -f claude/scripts/taint-gate.fixtures.sh ]; then
+            bash claude/scripts/taint-gate.fixtures.sh
+          fi
+
+      - name: Gitleaks secret scan — hard gate (authoritative scanner)
+        run: |
+          GL=8.18.4
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_linux_x64.tar.gz" -o /tmp/gl.tgz
+          tar -xzf /tmp/gl.tgz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --no-git --redact --exit-code 1
+
+      - name: Pre-publish secret / leak scan — hard gate
+        run: bash claude/scripts/verify-public.sh .

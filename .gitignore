@@ -10,6 +10,8 @@ claude/settings.local.json
 claude/settings.json
 claude/metadata/ssh-approved-hosts.md
 claude/queue/recipes.yaml
+# org/client/personal forbidden-term list used by verify-public.sh (keep private)
+.sanitize-denylist.txt
 
 # --- runtime / live state (not part of the template) ---
 claude/sessions/

@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy this to settings.local.json (gitignored). This is the per-machine permission allowlist that avoids repeated approval prompts for safe, common commands. Add only commands you trust on THIS machine. Keep destructive/remote/production commands OUT of the allowlist so they always require explicit approval. Customize the placeholders (your-org, your-domain.example) to your real values, or delete entries you do not use.",
+  "_comment": "SAFE default profile. Copy to settings.local.json (gitignored). This per-machine allowlist auto-approves ONLY read-only / diagnostic commands, so you are still prompted before any write, secret access, deploy, or remote/production action. For more autonomy on a machine you fully trust, copy settings.local.poweruser.example.json instead (it adds git writes + 1Password reads). Customize placeholders (your-org, your-domain.example) to your real values; delete entries you do not use.",
   "permissions": {
     "defaultMode": "plan",
     "allow": [
@@ -7,18 +7,10 @@
       "Bash(git status)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git branch:*)",
-      "Bash(git switch:*)",
-      "Bash(git worktree:*)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",
       "Bash(gh repo view:*)",
       "Bash(gh issue list:*)",
-      "Bash(op item get:*)",
-      "Bash(op read:*)",
-      "Bash(op run --:*)",
       "Bash(ccusage:*)",
       "Bash(~/.claude/scripts/token-check.sh:*)",
       "Bash(~/.claude/scripts/workspace-check.sh:*)",
@@ -26,11 +18,11 @@
       "Bash(~/.claude/scripts/health-report.sh:*)",
       "Bash(~/.claude/scripts/agent-registry-check.sh:*)",
       "Bash(~/.claude/scripts/adr-check.sh:*)",
-      "Bash(~/.claude/scripts/queue.sh:*)",
       "Bash(~/.claude/scripts/queue-gate.sh:*)",
       "Bash(~/.claude/scripts/session-status.sh:*)",
       "Bash(~/.claude/scripts/session-preflight.sh:*)",
-      "Bash(~/.claude/scripts/verify-mcp.sh:*)"
+      "Bash(~/.claude/scripts/verify-mcp.sh:*)",
+      "Bash(~/.claude/scripts/verify-public.sh:*)"
     ],
     "deny": [],
     "ask": []

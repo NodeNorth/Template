@@ -17,17 +17,22 @@ Claude Code — keep it that way.
 
 ## Before opening a PR
 
-Run the sanitization check (must return **zero** hits):
+Run the pre-publish verification (must return **PASS**):
 
 ```bash
-grep -rInE 'NodeNorth|Marimedx|Verk|eythor|[0-9]{1,3}(\.[0-9]{1,3}){3}|op://(?!your-vault)' . \
-  --exclude-dir=.git || echo "clean"
-bash -n claude/scripts/*.sh         # scripts must parse
+bash claude/scripts/verify-public.sh .                 # secrets / tokens / keys / IP scan
+bash -n claude/scripts/*.sh                            # scripts must parse
 bash claude/scripts/block-dangerous-bash.fixtures.sh   # safety hook fixtures must pass
 ```
 
-(Approved exceptions: the literal repo name in remote URLs, and placeholder IPs in angle
-brackets like `<prod-vm-ip>`.)
+`verify-public.sh` fails on real secret/token/private-key leaks and warns on private IPs.
+To also block your own **org / client / personal** names, list them (one regex per line) in
+a **gitignored** `.sanitize-denylist.txt` at the repo root — keeping the forbidden-term list
+itself out of the public repo. See `.sanitize-denylist.example.txt`. To redact a whole tree
+before sharing, use `claude/scripts/sanitize-workspace.py SRC DEST`.
+
+(Approved exceptions: the repo owner's name in `LICENSE` / remote URLs, and placeholder IPs
+in angle brackets like `<host-ip>`.)
 
 ## Style
 

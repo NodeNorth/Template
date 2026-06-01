@@ -3,6 +3,50 @@
 All notable changes to this template are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/). Dates are ISO (YYYY-MM-DD).
 
+## [Unreleased]
+
+### Added
+- **Collaboration artifact templates** (`claude/templates/collab/`):
+  `handoff.md`, `review.md`, `verification.md`, `task.md` — durable, committable
+  session-to-session handoff / independent-review / verification-evidence / task-spec
+  artifacts. They reference the existing coordination scripts (`session-preflight.sh`,
+  `worktree-task.sh`, `queue.sh`) rather than introducing a parallel locking/taskboard
+  mechanism — the runtime coordination layer (locks/claims/queue) remains authoritative.
+
+## [0.2.0] — 2026-05-30
+
+Safe-defaults & publication-safety release. Hardens the template for broad reuse.
+
+### Added
+- **Sanitization tooling**: `claude/scripts/sanitize-workspace.py` (two-pass redactor —
+  drops secret files, redacts common tokens/keys/IPs incl. GitHub/GitLab/AWS/Google/
+  OpenAI/Stripe/Slack/JWT and IPv4/IPv6, with a `--strict` re-scan) and
+  `claude/scripts/verify-public.sh` (pre-publish verifier: FAIL on real token/key bodies +
+  a gitignored `.sanitize-denylist.txt`, WARN on private IPs).
+- **CI** (`.github/workflows/template-ci.yml`): shell + Python syntax, safety-hook fixtures,
+  **gitleaks** (authoritative scanner) and `verify-public.sh` as hard secret gates.
+- **`SECURITY.md`** — no-secrets policy, safe-vs-forbidden content, tooling, vuln reporting.
+- **Red-team review template** (`claude/templates/redteam-review-template.md`).
+- **Project-memory scaffold** (`claude/templates/workspace-baseline/project-memory/`):
+  CHANGELOG/DECISIONS/IMPROVEMENTS/LESSONS_LEARNED/OPEN_POINTS/PROJECT_MEMORY/RUNBOOK/
+  TOOL_REGISTRY living-dossier set.
+- **Power-user settings profile** (`claude/settings.local.poweruser.example.json`).
+
+### Changed
+- **Safe-by-default settings**: `settings.local.example.json` now auto-approves only
+  read-only/diagnostic commands. Git writes and 1Password reads moved to the opt-in
+  power-user profile.
+- **Safer installer**: `install.sh` defaults to add-missing-only (conflicts are listed,
+  never overwritten); adds `--overwrite` (with timestamped backup) and `--restore`; fixes a
+  bug where it exited non-zero on a successful run; honest wording.
+- `CONTRIBUTING.md` now uses `verify-public.sh` + a gitignored denylist instead of a
+  hardcoded brand grep.
+
+### Security
+- Sanitizer/verifier are explicitly framed as **best-effort** (pair with gitleaks); gitleaks
+  is the authoritative scanner and a hard CI gate. Reviewed by `security-reviewer`
+  (APPROVE-WITH-CONDITIONS — all conditions addressed). Verified gitleaks-clean.
+
 ## [0.1.0] — 2026-05-29
 
 Initial public release: a sanitized, brand-agnostic Claude Code **operating-system** template.

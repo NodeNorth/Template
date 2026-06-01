@@ -1,0 +1,17 @@
+# .sanitize-denylist.example.txt
+# ---------------------------------------------------------------------------
+# Copy to  .sanitize-denylist.txt  (which is gitignored) and add YOUR own
+# org / client / project / personal forbidden terms — one extended-regex (ERE)
+# per line. `claude/scripts/verify-public.sh` FAILS if any appear in the repo.
+#
+# Keeping the real list in the *gitignored* file means the forbidden terms
+# themselves are never published in this public repo.
+#
+# Lines starting with # are comments; blank lines are ignored.
+#
+# Examples (uncomment and replace with your real values):
+# AcmeCorp
+# Your(Company|Org)Name
+# secret-project-codename
+# internal\.example\.com
+# jdoe              # a personal username

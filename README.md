@@ -114,7 +114,7 @@ customization.
     ├── metadata/          ← scorecard/governance skeletons
     ├── queue/             ← empty work-package queue + recipes example
     ├── recipes/           ← delegation brief library
-    └── templates/         ← per-project workspace scaffold + more
+    └── templates/         ← per-project workspace scaffold, collab artifacts + more
 ```
 
 ---
