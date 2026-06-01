@@ -5,9 +5,10 @@ All notable changes to this template are documented here. Format loosely follows
 
 ## [Unreleased]
 
-## [0.2.0] — 2026-05-30
+## [0.2.0] — 2026-06-01
 
-Safe-defaults & publication-safety release. Hardens the template for broad reuse.
+Safe-defaults, publication-safety & generalized-system-update release. Hardens the
+template for broad reuse and syncs the latest agent-system content.
 
 ### Added
 - **Sanitization tooling**: `claude/scripts/sanitize-workspace.py` (two-pass redactor —
